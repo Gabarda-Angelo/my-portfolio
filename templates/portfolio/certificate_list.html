@@ -1,0 +1,26 @@
+{% extends "portfolio/site_base.html" %}
+
+{% block title %}Certificates{% endblock %}
+
+{% block portfolio_content %}
+<p class="breadcrumb">Home / <strong>Certificates</strong></p>
+<section class="reader-section">
+    <h1>Certificates</h1>
+    <div class="resource-grid">
+        {% for certificate in certificates %}
+            <article class="resource-card">
+                {% if certificate.image %}<img src="{{ certificate.image.url }}" alt="{{ certificate.title }}">{% endif %}
+                <h3>{{ certificate.title }}</h3>
+                <p class="meta">{{ certificate.issuer }}{% if certificate.issued_on %} - {{ certificate.issued_on|date:"M Y" }}{% endif %}</p>
+                <p>{{ certificate.description }}</p>
+                <div class="link-row">
+                    {% if certificate.credential_url %}<a href="{{ certificate.credential_url }}">Credential</a>{% endif %}
+                    {% if certificate.certificate_file %}<a href="{{ certificate.certificate_file.url }}">File</a>{% endif %}
+                </div>
+            </article>
+        {% empty %}
+            <p class="empty">Add certificates from the dashboard.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

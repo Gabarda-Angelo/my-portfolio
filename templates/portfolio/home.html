@@ -1,0 +1,103 @@
+{% extends "portfolio/site_base.html" %}
+{% load portfolio_extras %}
+
+{% block title %}{% if profile %}{{ profile.full_name }}{% else %}Portfolio{% endif %}{% endblock %}
+
+{% block portfolio_content %}
+<p class="breadcrumb">Home / <strong>Portfolio</strong></p>
+<section class="reader-section">
+    <h1>Portfolio</h1>
+    <p class="updated">Updated: {% now "m/d/Y" %}</p>
+    <p class="lead">{% if profile %}{{ profile.summary }}{% else %}Add your personal profile from the dashboard.{% endif %}</p>
+</section>
+
+<section class="reader-section">
+    <h2>Projects / Works</h2>
+    <div class="entry-list">
+        {% for project in projects %}
+            <article class="rich-entry">
+                {% if project.image %}<img src="{{ project.image.url }}" alt="{{ project.title }}">{% endif %}
+                <h3>{{ project.title }}</h3>
+                {% if project.subtitle %}<p class="meta">{{ project.subtitle }}</p>{% endif %}
+                <p>{{ project.summary }}</p>
+                {% if project.impact %}<p class="impact">{{ project.impact }}</p>{% endif %}
+                <div class="link-row">
+                    {% if project.repo_url %}<a href="{{ project.repo_url }}">GitHub</a>{% endif %}
+                    {% if project.demo_url %}<a href="{{ project.demo_url }}">Demo</a>{% endif %}
+                    {% if project.paper_url %}<a href="{{ project.paper_url }}">Paper</a>{% endif %}
+                </div>
+            </article>
+        {% empty %}
+            <p class="empty">Add projects from the dashboard.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="reader-section two-column compact-gap">
+    <div>
+        <h2>Skills</h2>
+        {% for category, skills in skills_by_category.items %}
+            <h3>{{ category }}</h3>
+            <div class="skill-list">
+                {% for skill in skills %}<span>{{ skill.name }}</span>{% endfor %}
+            </div>
+        {% empty %}
+            <p class="empty">Add skills from the dashboard.</p>
+        {% endfor %}
+    </div>
+    <div>
+        <h2>Certificates</h2>
+        <div class="compact-list">
+            {% for certificate in certificates %}
+                <article class="certificate-summary">
+                    {% if certificate.image %}
+                        <img class="certificate-thumb" src="{{ certificate.image.url }}" alt="{{ certificate.title }}">
+                    {% endif %}
+                    <h3>{{ certificate.title }}</h3>
+                    <p class="meta">{{ certificate.issuer }}{% if certificate.issued_on %} - {{ certificate.issued_on|date:"Y" }}{% endif %}</p>
+                    {% if certificate.description %}<p>{{ certificate.description }}</p>{% endif %}
+                    <div class="link-row">
+                        {% if certificate.credential_url %}<a href="{{ certificate.credential_url }}">Credential</a>{% endif %}
+                        {% if certificate.certificate_file %}<a href="{{ certificate.certificate_file.url }}">File</a>{% endif %}
+                    </div>
+                </article>
+            {% empty %}
+                <p class="empty">Feature certificates from the dashboard.</p>
+            {% endfor %}
+        </div>
+        <p class="section-link"><a href="{% url 'certificates' %}">View all certificates</a></p>
+    </div>
+</section>
+
+<section class="reader-section">
+    <h2>On the Job Training</h2>
+    <div class="timeline timeline-center">
+        {% for item in training %}
+            <article>
+                <h3>{{ item.title }}</h3>
+                <p>{{ item.organization }}{% if item.location %}, {{ item.location }}{% endif %}</p>
+                <p class="meta">{{ item.start_date|date:"Y" }}{% if item.end_date %} - {{ item.end_date|date:"Y" }}{% endif %}</p>
+                {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+            </article>
+        {% empty %}
+            <p class="empty">Add training from the dashboard.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="reader-section">
+    <h2>Education</h2>
+    <div class="education-timeline">
+        {% for item in education %}
+            <article>
+                <h3>{{ item.degree }}</h3>
+                <p>{{ item.institution }}</p>
+                {% if item.field_of_study %}<p>{{ item.field_of_study }}</p>{% endif %}
+                <p class="meta">{{ item.start_date|date:"Y" }}{% if item.end_date %} - {{ item.end_date|date:"Y" }}{% endif %}</p>
+            </article>
+        {% empty %}
+            <p class="empty">Add education from the dashboard.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

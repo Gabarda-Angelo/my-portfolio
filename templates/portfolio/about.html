@@ -1,0 +1,30 @@
+{% extends "portfolio/site_base.html" %}
+
+{% block title %}About{% endblock %}
+
+{% block portfolio_content %}
+<p class="breadcrumb">Home / <strong>About</strong></p>
+<section class="reader-section about-page">
+    <h1>About</h1>
+    {% if profile.about_photo %}
+        <img class="about-photo" src="{{ profile.about_photo.url }}" alt="{{ profile.full_name }}">
+    {% elif profile.profile_photo %}
+        <img class="about-photo" src="{{ profile.profile_photo.url }}" alt="{{ profile.full_name }}">
+    {% endif %}
+    <div class="hero-actions centered">
+        {% if profile.resume %}<a class="button primary" href="{{ profile.resume.url }}">Resume</a>{% endif %}
+        <a class="button primary" href="{% url 'home' %}">Portfolio</a>
+        {% if profile.linkedin_url %}<a class="button primary" href="{{ profile.linkedin_url }}">LinkedIn</a>{% endif %}
+    </div>
+    <h2>{% if profile.about_title %}{{ profile.about_title }}{% else %}Career Objectives{% endif %}</h2>
+    <div class="article-body">
+        {% if profile.career_objective %}
+            {{ profile.career_objective|linebreaks }}
+        {% elif profile %}
+            {{ profile.summary|linebreaks }}
+        {% else %}
+            <p>Add your About content from the dashboard.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

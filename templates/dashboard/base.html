@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block body %}
+<div class="dashboard-shell">
+    <aside class="sidebar">
+        <a class="brand" href="{% url 'dashboard:home' %}">Portfolio CMS</a>
+        <nav class="sidebar-nav">
+            <a href="{% url 'dashboard:home' %}">Overview</a>
+            {% for section in sections %}
+                <a href="{% url section.list_url %}">{{ section.label }}</a>
+            {% endfor %}
+        </nav>
+        <form action="{% url 'logout' %}" method="post">
+            {% csrf_token %}
+            <button class="button secondary full-width" type="submit">Log out</button>
+        </form>
+        <a class="button ghost full-width" href="{% url 'home' %}">View Site</a>
+    </aside>
+    <main class="dashboard-main">
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% block dashboard_content %}{% endblock %}
+    </main>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "portfolio/site_base.html" %}
+
+{% block title %}On the Job Training{% endblock %}
+
+{% block portfolio_content %}
+<p class="breadcrumb">Home / <strong>On the Job Training</strong></p>
+<section class="reader-section">
+    <h1>On the Job Training</h1>
+    <div class="timeline timeline-center">
+        {% for item in training %}
+            <article>
+                <h3>{{ item.title }}</h3>
+                <p>{{ item.organization }}{% if item.location %}, {{ item.location }}{% endif %}</p>
+                <p class="meta">{{ item.start_date|date:"M Y" }}{% if item.end_date %} - {{ item.end_date|date:"M Y" }}{% endif %}</p>
+                {{ item.description|linebreaks }}
+                {% if item.certificate_url %}<a href="{{ item.certificate_url }}">Certificate</a>{% endif %}
+            </article>
+        {% empty %}
+            <p class="empty">Add training from the dashboard.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

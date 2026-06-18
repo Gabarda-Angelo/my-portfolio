@@ -1,0 +1,27 @@
+{% extends "portfolio/site_base.html" %}
+
+{% block title %}Blog{% endblock %}
+
+{% block portfolio_content %}
+<p class="breadcrumb">Home / <strong>Blog</strong></p>
+<section class="reader-section">
+    <h1>Posts by Year</h1>
+    <p class="lead">Notes, tutorials, project writeups, and learning logs.</p>
+    <div class="entry-list">
+        {% for post in posts %}
+            <article class="rich-entry">
+                {% if post.cover_image %}
+                    <img src="{{ post.cover_image.url }}" alt="{{ post.title }}">
+                {% elif post.image_url %}
+                    <img src="{{ post.image_url }}" alt="{{ post.title }}">
+                {% endif %}
+                <h3><a href="{% url 'blog_detail' post.pk %}">{{ post.title }}</a></h3>
+                {% if post.subtitle %}<p class="meta">{{ post.subtitle }}</p>{% endif %}
+                <p>{{ post.content|truncatewords:35 }}</p>
+            </article>
+        {% empty %}
+            <p class="empty">Add blog posts from the dashboard.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

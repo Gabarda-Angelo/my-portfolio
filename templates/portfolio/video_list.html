@@ -1,0 +1,24 @@
+{% extends "portfolio/site_base.html" %}
+
+{% block title %}Films{% endblock %}
+
+{% block portfolio_content %}
+<p class="breadcrumb">Home / <strong>Films</strong></p>
+<section class="reader-section">
+    <h1>Films by me</h1>
+    <p class="lead">YouTube videos, walkthroughs, talks, demos, and visual stories.</p>
+    <div class="entry-list">
+        {% for video in videos %}
+            <article class="rich-entry">
+                <h3>{{ video.title }}</h3>
+                {% if video.description %}<p>{{ video.description }}</p>{% endif %}
+                <div class="video-frame">
+                    <iframe src="{{ video.embed_url }}" title="{{ video.title }}" allowfullscreen></iframe>
+                </div>
+            </article>
+        {% empty %}
+            <p class="empty">Add YouTube links from the dashboard.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "portfolio/site_base.html" %}
+
+{% block title %}{{ post.title }}{% endblock %}
+
+{% block portfolio_content %}
+<p class="breadcrumb">Home / Blog / <strong>{{ post.title }}</strong></p>
+<article class="reader-section article-body">
+    <h1>{{ post.title }}</h1>
+    {% if post.subtitle %}<p class="lead">{{ post.subtitle }}</p>{% endif %}
+    <p class="updated">{% if post.published_on %}Published: {{ post.published_on|date:"M d, Y" }}{% endif %}</p>
+    {% if post.cover_image %}
+        <img class="wide-image" src="{{ post.cover_image.url }}" alt="{{ post.title }}">
+    {% elif post.image_url %}
+        <img class="wide-image" src="{{ post.image_url }}" alt="{{ post.title }}">
+    {% endif %}
+    {{ post.content|linebreaks }}
+</article>
+{% endblock %}

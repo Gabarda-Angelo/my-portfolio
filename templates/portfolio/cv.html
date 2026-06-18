@@ -1,0 +1,52 @@
+{% extends "portfolio/site_base.html" %}
+{% load portfolio_extras %}
+
+{% block title %}CV{% endblock %}
+
+{% block portfolio_content %}
+<p class="breadcrumb">Home / <strong>Curriculum Vitae</strong></p>
+<section class="reader-section">
+    <h1>Curriculum Vitae</h1>
+    {% if profile.resume %}<a class="button primary" href="{{ profile.resume.url }}">Download Resume</a>{% endif %}
+    <p class="updated">Updated: {% now "m/d/Y" %}</p>
+
+    <h2>Contact</h2>
+    <ul>
+        {% if profile.email %}<li>Email: <a href="mailto:{{ profile.email }}">{{ profile.email }}</a></li>{% endif %}
+        {% if profile.linkedin_url %}<li>LinkedIn: <a href="{{ profile.linkedin_url }}">{{ profile.linkedin_url }}</a></li>{% endif %}
+        {% if profile.github_url %}<li>GitHub: <a href="{{ profile.github_url }}">{{ profile.github_url }}</a></li>{% endif %}
+    </ul>
+
+    <h2>Experience</h2>
+    {% for item in experience %}
+        <article class="cv-entry">
+            <h3>{{ item.company }}</h3>
+            <p><strong>{{ item.role }}</strong></p>
+            <p class="meta">{{ item.start_date|date:"M Y" }} - {% if item.is_current %}Present{% else %}{{ item.end_date|date:"M Y" }}{% endif %}{% if item.location %}, {{ item.location }}{% endif %}</p>
+            <p>{{ item.description }}</p>
+            {% if item.highlights %}
+                <ul>{% for line in item.highlights|split_lines %}<li>{{ line }}</li>{% endfor %}</ul>
+            {% endif %}
+        </article>
+    {% endfor %}
+
+    <h2>Education</h2>
+    {% for item in education %}
+        <article class="cv-entry">
+            <h3>{{ item.institution }}</h3>
+            <p>{{ item.degree }}{% if item.field_of_study %}, {{ item.field_of_study }}{% endif %}</p>
+        </article>
+    {% endfor %}
+
+    <h2>Projects and Articles</h2>
+    {% for project in projects %}
+        <article class="cv-entry">
+            <h3>{{ project.title }}</h3>
+            <p>{{ project.summary }}</p>
+        </article>
+    {% endfor %}
+
+    <h2>Skills</h2>
+    <div class="skill-list">{% for skill in skills %}<span>{{ skill.name }}</span>{% endfor %}</div>
+</section>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "portfolio/site_base.html" %}
+
+{% block title %}Resources{% endblock %}
+
+{% block portfolio_content %}
+<p class="breadcrumb">Home / <strong>Resources</strong></p>
+<section class="reader-section">
+    <h1>Resources</h1>
+    <p class="lead">Books, research papers, useful links, tools, datasets, and references.</p>
+    {% for group, items in grouped_resources.items %}
+        <h2>{{ group }}</h2>
+        <div class="resource-grid">
+            {% for resource in items %}
+                <article class="resource-card">
+                    {% if resource.image %}<img src="{{ resource.image.url }}" alt="{{ resource.title }}">{% endif %}
+                    <h3><a href="{% url 'resource_detail' resource.pk %}">{{ resource.title }}</a></h3>
+                    <p class="meta">{{ resource.category }} - {{ resource.get_status_display }}</p>
+                    <p>{{ resource.description|truncatewords:24 }}</p>
+                </article>
+            {% endfor %}
+        </div>
+    {% empty %}
+        <p class="empty">Add resources from the dashboard.</p>
+    {% endfor %}
+</section>
+{% endblock %}

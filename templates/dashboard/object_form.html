@@ -1,0 +1,31 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block dashboard_content %}
+<div class="dashboard-heading">
+    <div>
+        <p class="eyebrow">Editor</p>
+        <h1>{{ title }}</h1>
+    </div>
+</div>
+
+<form class="editor-form" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+        <div class="{% if field.field.widget.input_type == 'checkbox' %}check-row{% else %}field-row{% endif %}">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+            {% for error in field.errors %}
+                <small class="form-error">{{ error }}</small>
+            {% endfor %}
+        </div>
+    {% endfor %}
+    <div class="form-actions">
+        <button class="button primary" type="submit">Save</button>
+        <button class="button secondary" type="button" onclick="history.back()">Cancel</button>
+    </div>
+</form>
+{% endblock %}

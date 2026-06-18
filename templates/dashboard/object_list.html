@@ -1,0 +1,46 @@
+{% extends "dashboard/base.html" %}
+{% load portfolio_extras %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block dashboard_content %}
+<div class="dashboard-heading">
+    <div>
+        <p class="eyebrow">Manage</p>
+        <h1>{{ title }}</h1>
+    </div>
+    <a class="button primary" href="{% url create_url_name %}">Add New</a>
+</div>
+
+<div class="table-wrap">
+    <table class="content-table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                {% for column in columns %}
+                    <th>{{ column|title }}</th>
+                {% endfor %}
+                <th class="actions-col">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for object in object_list %}
+                <tr>
+                    <td>{{ object }}</td>
+                    {% for column in columns %}
+                        <td>{{ object|get_attr:column }}</td>
+                    {% endfor %}
+                    <td class="table-actions">
+                        <a href="{% url update_url_name object.pk %}">Edit</a>
+                        <a class="danger" href="{% url delete_url_name object.pk %}">Delete</a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="{{ columns|length|add:2 }}">No records yet.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block body %}
+<header class="reader-topbar">
+    <a class="script-brand" href="{% url 'home' %}">{% if profile %}{{ profile.full_name }}{% else %}Portfolio{% endif %}</a>
+    <nav class="reader-nav" aria-label="Primary navigation">
+        <a href="{% url 'home' %}">Portfolio</a>
+        <a href="{% url 'blog' %}">Blog</a>
+        <a href="{% url 'resources' %}">Resources</a>
+        <a href="{% url 'films' %}">Films</a>
+        <a href="{% url 'cv' %}">CV</a>
+        <a href="{% url 'about' %}">About</a>
+        <a href="{% url 'contact' %}">Contact</a>
+        {% if user.is_authenticated %}<a href="{% url 'dashboard:home' %}">Dashboard</a>{% endif %}
+    </nav>
+</header>
+
+<div class="reader-shell">
+    <aside class="profile-rail">
+        {% if profile.profile_photo %}
+            <img class="avatar" src="{{ profile.profile_photo.url }}" alt="{{ profile.full_name }}">
+        {% else %}
+            <div class="avatar placeholder-avatar">{{ profile.full_name|default:"ME"|slice:":2" }}</div>
+        {% endif %}
+        <h2>{% if profile %}{{ profile.full_name }}{% else %}Your Name{% endif %}</h2>
+        <p class="rail-tagline">
+            {% if profile.sidebar_tagline %}{{ profile.sidebar_tagline }}{% else %}A learner, a builder, a deep learning engineer.{% endif %}
+        </p>
+        <nav class="rail-links" aria-label="Profile links">
+            {% if profile.email %}<a href="mailto:{{ profile.email }}">Email</a>{% endif %}
+            {% if profile.github_url %}<a href="{{ profile.github_url }}">GitHub</a>{% endif %}
+            {% if profile.linkedin_url %}<a href="{{ profile.linkedin_url }}">LinkedIn</a>{% endif %}
+            {% if profile.twitter_url %}<a href="{{ profile.twitter_url }}">Twitter</a>{% endif %}
+            {% if profile.youtube_url %}<a href="{{ profile.youtube_url }}">YouTube</a>{% endif %}
+            {% if profile.kaggle_url %}<a href="{{ profile.kaggle_url }}">Kaggle</a>{% endif %}
+        </nav>
+    </aside>
+    <main class="reader-main">
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+            </div>
+        {% endif %}
+        {% block portfolio_content %}{% endblock %}
+    </main>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "portfolio/site_base.html" %}
+
+{% block title %}{{ resource.title }}{% endblock %}
+
+{% block portfolio_content %}
+<p class="breadcrumb">Home / Resources / <strong>{{ resource.title }}</strong></p>
+<article class="reader-section article-body">
+    <h1>{{ resource.title }}</h1>
+    <p class="updated">{{ resource.get_resource_type_display }}{% if resource.category %} - {{ resource.category }}{% endif %} - {{ resource.get_status_display }}</p>
+    {% if resource.image %}<img class="wide-image" src="{{ resource.image.url }}" alt="{{ resource.title }}">{% endif %}
+    {{ resource.description|linebreaks }}
+    {% if resource.url %}<p><a class="button primary" href="{{ resource.url }}">Open Resource</a></p>{% endif %}
+</article>
+{% endblock %}

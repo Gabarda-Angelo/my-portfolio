@@ -1,0 +1,48 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block dashboard_content %}
+<div class="dashboard-heading">
+    <div>
+        <p class="eyebrow">Content Dashboard</p>
+        <h1>Manage portfolio content</h1>
+    </div>
+</div>
+
+<section class="stat-grid">
+    {% for stat in stats %}
+        <a class="stat-card" href="{% url stat.url %}">
+            <span>{{ stat.label }}</span>
+            <strong>{{ stat.count }}</strong>
+        </a>
+    {% endfor %}
+</section>
+
+<section class="dashboard-grid">
+    <div class="panel">
+        <h2>Recently Updated Projects</h2>
+        {% for project in recent_projects %}
+            <p><a href="{% url 'dashboard:project_update' project.pk %}">{{ project.title }}</a></p>
+        {% empty %}
+            <p class="empty">No projects yet.</p>
+        {% endfor %}
+    </div>
+    <div class="panel">
+        <h2>Recently Updated Achievements</h2>
+        {% for achievement in recent_achievements %}
+            <p><a href="{% url 'dashboard:achievement_update' achievement.pk %}">{{ achievement.title }}</a></p>
+        {% empty %}
+            <p class="empty">No achievements yet.</p>
+        {% endfor %}
+    </div>
+    <div class="panel">
+        <h2>Recent Contact Messages</h2>
+        {% for message in recent_messages %}
+            <p><a href="{% url 'dashboard:contactmessage_update' message.pk %}">{{ message.subject }}</a> from {{ message.name }}</p>
+        {% empty %}
+            <p class="empty">No messages yet.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
