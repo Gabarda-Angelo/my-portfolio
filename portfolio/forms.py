@@ -2,6 +2,7 @@ from django import forms
 
 from .models import (
     Achievement,
+    AboutSection,
     BlogPost,
     Certificate,
     ContactMessage,
@@ -33,6 +34,12 @@ class StyledModelForm(forms.ModelForm):
 class PersonalInfoForm(StyledModelForm):
     class Meta:
         model = PersonalInfo
+        fields = "__all__"
+
+
+class AboutSectionForm(StyledModelForm):
+    class Meta:
+        model = AboutSection
         fields = "__all__"
 
 

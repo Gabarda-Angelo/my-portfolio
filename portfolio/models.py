@@ -46,6 +46,25 @@ class PersonalInfo(TimeStampedModel):
         return reverse("dashboard:personalinfo_list")
 
 
+class AboutSection(TimeStampedModel):
+    title = models.CharField(max_length=160)
+    body = models.TextField()
+    image = models.ImageField(upload_to="about/", blank=True)
+    link_label = models.CharField(max_length=80, blank=True)
+    link_url = models.URLField(blank=True)
+    order = models.PositiveIntegerField(default=0)
+    is_published = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["order", "title"]
+
+    def __str__(self):
+        return self.title
+
+    def get_absolute_url(self):
+        return reverse("dashboard:aboutsection_list")
+
+
 class Skill(TimeStampedModel):
     CATEGORY_CHOICES = [
         ("ml", "Machine Learning"),

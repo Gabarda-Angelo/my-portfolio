@@ -2,6 +2,7 @@ from django.contrib import admin
 
 from .models import (
     Achievement,
+    AboutSection,
     BlogPost,
     Certificate,
     ContactMessage,
@@ -21,6 +22,13 @@ from .models import (
 class PersonalInfoAdmin(admin.ModelAdmin):
     list_display = ("full_name", "headline", "email", "is_active", "updated_at")
     list_filter = ("is_active",)
+
+
+@admin.register(AboutSection)
+class AboutSectionAdmin(admin.ModelAdmin):
+    list_display = ("title", "order", "is_published", "updated_at")
+    list_filter = ("is_published",)
+    search_fields = ("title", "body")
 
 
 @admin.register(Skill)

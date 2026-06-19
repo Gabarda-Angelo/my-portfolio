@@ -797,6 +797,31 @@ p {
     width: min(260px, 70vw);
 }
 
+.about-section-list {
+    display: grid;
+    gap: 24px;
+    margin-top: 34px;
+}
+
+.about-section-card {
+    border-top: 1px solid #edf0f2;
+    display: grid;
+    gap: 18px;
+    grid-template-columns: minmax(0, 190px) minmax(0, 1fr);
+    padding-top: 24px;
+}
+
+.about-section-card img {
+    border-radius: 6px;
+    max-height: 190px;
+    object-fit: cover;
+    width: 100%;
+}
+
+.about-section-card h2 {
+    margin-top: 0;
+}
+
 .centered {
     justify-content: center;
 }
@@ -841,6 +866,10 @@ p {
     }
 
     .resource-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .about-section-card {
         grid-template-columns: 1fr;
     }
 }

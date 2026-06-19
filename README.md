@@ -19,6 +19,7 @@ Open `http://127.0.0.1:8000/` for the portfolio and `http://127.0.0.1:8000/dashb
 ## Content Areas
 
 - Personal information and headline
+- Multiple About page sections with text, images, and links
 - Skills grouped by category
 - Deep learning and software projects
 - Achievements, awards, certifications, and publications

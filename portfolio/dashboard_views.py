@@ -7,6 +7,7 @@ from django.views.generic import CreateView, DeleteView, ListView, TemplateView,
 
 from .forms import (
     AchievementForm,
+    AboutSectionForm,
     BlogPostForm,
     CertificateForm,
     ContactMessageForm,
@@ -22,6 +23,7 @@ from .forms import (
 )
 from .models import (
     Achievement,
+    AboutSection,
     BlogPost,
     Certificate,
     ContactMessage,
@@ -47,6 +49,7 @@ class Section:
 
 SECTIONS = [
     Section("Personal Info", "dashboard:personalinfo_list", "dashboard:personalinfo_create", PersonalInfo),
+    Section("About Sections", "dashboard:aboutsection_list", "dashboard:aboutsection_create", AboutSection),
     Section("Skills", "dashboard:skill_list", "dashboard:skill_create", Skill),
     Section("Projects", "dashboard:project_list", "dashboard:project_create", Project),
     Section("Achievements", "dashboard:achievement_list", "dashboard:achievement_create", Achievement),
@@ -163,6 +166,33 @@ class PersonalInfoDeleteView(PortfolioDeleteMixin):
     model = PersonalInfo
     success_url = reverse_lazy("dashboard:personalinfo_list")
     title = "Delete Personal Info"
+
+
+class AboutSectionListView(PortfolioListView):
+    model = AboutSection
+    title = "About Sections"
+    create_url_name = "dashboard:aboutsection_create"
+    update_url_name = "dashboard:aboutsection_update"
+    delete_url_name = "dashboard:aboutsection_delete"
+    columns = ("order", "is_published", "updated_at")
+
+
+class AboutSectionCreateView(PortfolioFormMixin, CreateView):
+    model = AboutSection
+    form_class = AboutSectionForm
+    title = "Add About Section"
+
+
+class AboutSectionUpdateView(PortfolioFormMixin, UpdateView):
+    model = AboutSection
+    form_class = AboutSectionForm
+    title = "Edit About Section"
+
+
+class AboutSectionDeleteView(PortfolioDeleteMixin):
+    model = AboutSection
+    success_url = reverse_lazy("dashboard:aboutsection_list")
+    title = "Delete About Section"
 
 
 class SkillListView(PortfolioListView):

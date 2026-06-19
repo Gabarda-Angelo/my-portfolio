@@ -26,5 +26,23 @@
             <p>Add your About content from the dashboard.</p>
         {% endif %}
     </div>
+    <div class="about-section-list">
+        {% for section in about_sections %}
+            <article class="about-section-card">
+                {% if section.image %}
+                    <img src="{{ section.image.url }}" alt="{{ section.title }}">
+                {% endif %}
+                <div>
+                    <h2>{{ section.title }}</h2>
+                    <div class="article-body">{{ section.body|linebreaks }}</div>
+                    {% if section.link_url %}
+                        <a href="{{ section.link_url }}">{% if section.link_label %}{{ section.link_label }}{% else %}Open link{% endif %}</a>
+                    {% endif %}
+                </div>
+            </article>
+        {% empty %}
+            <p class="empty">Add more About sections from the dashboard.</p>
+        {% endfor %}
+    </div>
 </section>
 {% endblock %}

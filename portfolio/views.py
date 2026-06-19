@@ -8,6 +8,7 @@ from django.views.generic import TemplateView
 from .forms import ContactMessageForm
 from .models import (
     Achievement,
+    AboutSection,
     BlogPost,
     Certificate,
     Education,
@@ -111,6 +112,11 @@ class CVView(PortfolioContextMixin, TemplateView):
 
 class AboutView(PortfolioContextMixin, TemplateView):
     template_name = "portfolio/about.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["about_sections"] = AboutSection.objects.filter(is_published=True)
+        return context
 
 
 class CertificateListView(PortfolioContextMixin, ListView):
