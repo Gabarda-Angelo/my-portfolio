@@ -1,0 +1,31 @@
+{% extends "portfolio/site_base.html" %}
+
+{% block title %}Search{% endblock %}
+
+{% block portfolio_content %}
+<p class="breadcrumb">Home / <strong>Search</strong></p>
+<section class="reader-section">
+    <h1>Search</h1>
+    <form class="content-search" action="{% url 'search' %}" method="get">
+        <input type="search" name="q" value="{{ query }}" placeholder="Search projects, certificates, posts, resources, films, about">
+        <button class="button primary" type="submit">Search</button>
+    </form>
+
+    {% if query %}
+        <p class="updated">{{ results|length }} result{{ results|length|pluralize }} for "{{ query }}"</p>
+        <div class="entry-list">
+            {% for result in results %}
+                <article class="rich-entry">
+                    <p class="eyebrow">{{ result.type }}</p>
+                    <h3><a href="{{ result.url }}">{{ result.title }}</a></h3>
+                    {% if result.summary %}<p>{{ result.summary|truncatewords:35 }}</p>{% endif %}
+                </article>
+            {% empty %}
+                <p class="empty">No matching content yet.</p>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="empty">Type a keyword to search your portfolio content.</p>
+    {% endif %}
+</section>
+{% endblock %}

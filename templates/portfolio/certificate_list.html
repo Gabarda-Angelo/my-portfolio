@@ -8,8 +8,12 @@
     <h1>Certificates</h1>
     <div class="resource-grid">
         {% for certificate in certificates %}
-            <article class="resource-card">
-                {% if certificate.image %}<img src="{{ certificate.image.url }}" alt="{{ certificate.title }}">{% endif %}
+            <article class="resource-card" id="certificate-{{ certificate.pk }}">
+                {% if certificate.image %}
+                    <a class="image-link" href="{{ certificate.image.url }}" target="_blank" rel="noopener">
+                        <img src="{{ certificate.image.url }}" alt="{{ certificate.title }}">
+                    </a>
+                {% endif %}
                 <h3>{{ certificate.title }}</h3>
                 <p class="meta">{{ certificate.issuer }}{% if certificate.issued_on %} - {{ certificate.issued_on|date:"M Y" }}{% endif %}</p>
                 <p>{{ certificate.description }}</p>

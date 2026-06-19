@@ -5,7 +5,7 @@
 
 {% block portfolio_content %}
 <p class="breadcrumb">Home / <strong>Portfolio</strong></p>
-<section class="reader-section">
+<section class="reader-section" id="projects">
     <h1>Portfolio</h1>
     <p class="updated">Updated: {% now "m/d/Y" %}</p>
     <p class="lead">{% if profile %}{{ profile.summary }}{% else %}Add your personal profile from the dashboard.{% endif %}</p>
@@ -15,8 +15,12 @@
     <h2>Projects / Works</h2>
     <div class="entry-list">
         {% for project in projects %}
-            <article class="rich-entry">
-                {% if project.image %}<img src="{{ project.image.url }}" alt="{{ project.title }}">{% endif %}
+            <article class="rich-entry" id="project-{{ project.pk }}">
+                {% if project.image %}
+                    <a class="image-link" href="{{ project.image.url }}" target="_blank" rel="noopener">
+                        <img src="{{ project.image.url }}" alt="{{ project.title }}">
+                    </a>
+                {% endif %}
                 <h3>{{ project.title }}</h3>
                 {% if project.subtitle %}<p class="meta">{{ project.subtitle }}</p>{% endif %}
                 <p>{{ project.summary }}</p>
@@ -49,9 +53,11 @@
         <h2>Certificates</h2>
         <div class="compact-list">
             {% for certificate in certificates %}
-                <article class="certificate-summary">
+                <article class="certificate-summary" id="certificate-{{ certificate.pk }}">
                     {% if certificate.image %}
-                        <img class="certificate-thumb" src="{{ certificate.image.url }}" alt="{{ certificate.title }}">
+                        <a class="image-link" href="{{ certificate.image.url }}" target="_blank" rel="noopener">
+                            <img class="certificate-thumb" src="{{ certificate.image.url }}" alt="{{ certificate.title }}">
+                        </a>
                     {% endif %}
                     <h3>{{ certificate.title }}</h3>
                     <p class="meta">{{ certificate.issuer }}{% if certificate.issued_on %} - {{ certificate.issued_on|date:"Y" }}{% endif %}</p>

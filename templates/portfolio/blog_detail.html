@@ -9,9 +9,13 @@
     {% if post.subtitle %}<p class="lead">{{ post.subtitle }}</p>{% endif %}
     <p class="updated">{% if post.published_on %}Published: {{ post.published_on|date:"M d, Y" }}{% endif %}</p>
     {% if post.cover_image %}
-        <img class="wide-image" src="{{ post.cover_image.url }}" alt="{{ post.title }}">
+        <a class="image-link" href="{{ post.cover_image.url }}" target="_blank" rel="noopener">
+            <img class="wide-image" src="{{ post.cover_image.url }}" alt="{{ post.title }}">
+        </a>
     {% elif post.image_url %}
-        <img class="wide-image" src="{{ post.image_url }}" alt="{{ post.title }}">
+        <a class="image-link" href="{{ post.image_url }}" target="_blank" rel="noopener">
+            <img class="wide-image" src="{{ post.image_url }}" alt="{{ post.title }}">
+        </a>
     {% endif %}
     {{ post.content|linebreaks }}
 </article>

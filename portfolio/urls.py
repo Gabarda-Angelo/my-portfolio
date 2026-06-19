@@ -15,4 +15,5 @@ urlpatterns = [
     path("certificates/", views.CertificateListView.as_view(), name="certificates"),
     path("training/", views.TrainingListView.as_view(), name="training"),
     path("contact/", views.ContactView.as_view(), name="contact"),
+    path("search/", views.SearchView.as_view(), name="search"),
 ]

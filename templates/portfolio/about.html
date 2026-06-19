@@ -7,9 +7,13 @@
 <section class="reader-section about-page">
     <h1>About</h1>
     {% if profile.about_photo %}
-        <img class="about-photo" src="{{ profile.about_photo.url }}" alt="{{ profile.full_name }}">
+        <a class="image-link centered-image-link" href="{{ profile.about_photo.url }}" target="_blank" rel="noopener">
+            <img class="about-photo" src="{{ profile.about_photo.url }}" alt="{{ profile.full_name }}">
+        </a>
     {% elif profile.profile_photo %}
-        <img class="about-photo" src="{{ profile.profile_photo.url }}" alt="{{ profile.full_name }}">
+        <a class="image-link centered-image-link" href="{{ profile.profile_photo.url }}" target="_blank" rel="noopener">
+            <img class="about-photo" src="{{ profile.profile_photo.url }}" alt="{{ profile.full_name }}">
+        </a>
     {% endif %}
     <div class="hero-actions centered">
         {% if profile.resume %}<a class="button primary" href="{{ profile.resume.url }}">Resume</a>{% endif %}
@@ -28,9 +32,11 @@
     </div>
     <div class="about-section-list">
         {% for section in about_sections %}
-            <article class="about-section-card">
+            <article class="about-section-card" id="about-section-{{ section.pk }}">
                 {% if section.image %}
-                    <img src="{{ section.image.url }}" alt="{{ section.title }}">
+                    <a class="image-link" href="{{ section.image.url }}" target="_blank" rel="noopener">
+                        <img src="{{ section.image.url }}" alt="{{ section.title }}">
+                    </a>
                 {% endif %}
                 <div>
                     <h2>{{ section.title }}</h2>
@@ -40,9 +46,33 @@
                     {% endif %}
                 </div>
             </article>
-        {% empty %}
-            <p class="empty">Add more About sections from the dashboard.</p>
         {% endfor %}
+        {% for item in extra_about_profiles %}
+            <article class="about-section-card" id="extra-about-{{ item.pk }}">
+                {% if item.about_photo %}
+                    <a class="image-link" href="{{ item.about_photo.url }}" target="_blank" rel="noopener">
+                        <img src="{{ item.about_photo.url }}" alt="{{ item.headline }}">
+                    </a>
+                {% elif item.profile_photo %}
+                    <a class="image-link" href="{{ item.profile_photo.url }}" target="_blank" rel="noopener">
+                        <img src="{{ item.profile_photo.url }}" alt="{{ item.headline }}">
+                    </a>
+                {% endif %}
+                <div>
+                    <h2>{{ item.headline }}</h2>
+                    <div class="article-body">
+                        {% if item.career_objective %}
+                            {{ item.career_objective|linebreaks }}
+                        {% else %}
+                            {{ item.summary|linebreaks }}
+                        {% endif %}
+                    </div>
+                </div>
+            </article>
+        {% endfor %}
+        {% if not about_sections and not extra_about_profiles %}
+            <p class="empty">Add more About sections from the dashboard.</p>
+        {% endif %}
     </div>
 </section>
 {% endblock %}

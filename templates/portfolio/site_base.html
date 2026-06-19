@@ -18,7 +18,9 @@
 <div class="reader-shell">
     <aside class="profile-rail">
         {% if profile.profile_photo %}
-            <img class="avatar" src="{{ profile.profile_photo.url }}" alt="{{ profile.full_name }}">
+            <a class="image-link" href="{{ profile.profile_photo.url }}" target="_blank" rel="noopener">
+                <img class="avatar" src="{{ profile.profile_photo.url }}" alt="{{ profile.full_name }}">
+            </a>
         {% else %}
             <div class="avatar placeholder-avatar">{{ profile.full_name|default:"ME"|slice:":2" }}</div>
         {% endif %}
@@ -43,5 +45,33 @@
         {% endif %}
         {% block portfolio_content %}{% endblock %}
     </main>
+    <aside class="toc-rail" aria-label="Find and navigate">
+        <details class="toc-panel" open>
+            <summary>
+                <span>Find & Navigate</span>
+                <span class="toc-count">{{ site_toc|length }} sections</span>
+            </summary>
+            <form class="site-search" action="{% url 'search' %}" method="get">
+                <label for="site-search-input">Search</label>
+                <div class="search-row">
+                    <input id="site-search-input" type="search" name="q" value="{{ search_query }}" placeholder="Search posts">
+                    <button type="submit">Go</button>
+                </div>
+            </form>
+            <div class="toc-heading">Table of Contents</div>
+            {% for group in site_toc %}
+                <section>
+                    <h3><a href="{{ group.url }}">{{ group.label }}</a></h3>
+                    <ol>
+                        {% for item in group.items %}
+                            <li><a href="{{ item.url }}">{{ item.title }}</a></li>
+                        {% empty %}
+                            <li><span>No posts yet</span></li>
+                        {% endfor %}
+                    </ol>
+                </section>
+            {% endfor %}
+        </details>
+    </aside>
 </div>
 {% endblock %}

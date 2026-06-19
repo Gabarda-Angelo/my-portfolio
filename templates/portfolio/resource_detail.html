@@ -7,7 +7,11 @@
 <article class="reader-section article-body">
     <h1>{{ resource.title }}</h1>
     <p class="updated">{{ resource.get_resource_type_display }}{% if resource.category %} - {{ resource.category }}{% endif %} - {{ resource.get_status_display }}</p>
-    {% if resource.image %}<img class="wide-image" src="{{ resource.image.url }}" alt="{{ resource.title }}">{% endif %}
+    {% if resource.image %}
+        <a class="image-link" href="{{ resource.image.url }}" target="_blank" rel="noopener">
+            <img class="wide-image" src="{{ resource.image.url }}" alt="{{ resource.title }}">
+        </a>
+    {% endif %}
     {{ resource.description|linebreaks }}
     {% if resource.url %}<p><a class="button primary" href="{{ resource.url }}">Open Resource</a></p>{% endif %}
 </article>
