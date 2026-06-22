@@ -863,6 +863,7 @@ p {
 .lead {
     font-family: Georgia, "Times New Roman", serif;
     font-size: 19px;
+    white-space: pre-wrap;
 }
 
 .updated {
