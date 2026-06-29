@@ -23,9 +23,85 @@
             {% endfor %}
         </div>
     {% endfor %}
+
+    {% if media_formset %}
+        <section class="inline-media-editor">
+            <div class="inline-media-heading">
+                <div>
+                    <p class="eyebrow">Gallery</p>
+                    <h2>Images and Videos</h2>
+                </div>
+                <button class="button secondary" type="button" data-add-media>Add another media</button>
+            </div>
+            <p class="inline-media-help">
+                Add uploaded images, external image links, YouTube links, or video links that belong to this content item.
+            </p>
+            {{ media_formset.management_form }}
+            {{ media_formset.non_form_errors }}
+            <div class="inline-media-grid" data-media-forms>
+                {% for media_form in media_formset %}
+                    <fieldset class="inline-media-card">
+                        <legend>Media {{ forloop.counter }}</legend>
+                        {{ media_form.non_field_errors }}
+                        {% for hidden in media_form.hidden_fields %}
+                            {{ hidden }}
+                        {% endfor %}
+                        {% for field in media_form.visible_fields %}
+                            <div class="{% if field.field.widget.input_type == 'checkbox' %}check-row{% else %}field-row{% endif %}">
+                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+                                {% for error in field.errors %}
+                                    <small class="form-error">{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endfor %}
+                    </fieldset>
+                {% endfor %}
+            </div>
+            <template id="media-empty-form">
+                <fieldset class="inline-media-card">
+                    <legend>New media</legend>
+                    {% for hidden in media_formset.empty_form.hidden_fields %}
+                        {{ hidden }}
+                    {% endfor %}
+                    {% for field in media_formset.empty_form.visible_fields %}
+                        <div class="{% if field.field.widget.input_type == 'checkbox' %}check-row{% else %}field-row{% endif %}">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+                        </div>
+                    {% endfor %}
+                </fieldset>
+            </template>
+        </section>
+    {% endif %}
+
     <div class="form-actions">
         <button class="button primary" type="submit">Save</button>
         <button class="button secondary" type="button" onclick="history.back()">Cancel</button>
     </div>
 </form>
+
+{% if media_formset %}
+    <script>
+        (function () {
+            var addButton = document.querySelector("[data-add-media]");
+            var formContainer = document.querySelector("[data-media-forms]");
+            var template = document.getElementById("media-empty-form");
+            var totalInput = document.getElementById("id_media-TOTAL_FORMS");
+            if (!addButton || !formContainer || !template || !totalInput) {
+                return;
+            }
+            addButton.addEventListener("click", function () {
+                var index = parseInt(totalInput.value, 10);
+                var html = template.innerHTML.replace(/__prefix__/g, index);
+                var wrapper = document.createElement("div");
+                wrapper.innerHTML = html.trim();
+                formContainer.appendChild(wrapper.firstElementChild);
+                totalInput.value = index + 1;
+            });
+        })();
+    </script>
+{% endif %}
 {% endblock %}

@@ -1,5 +1,28 @@
+from urllib.parse import parse_qs, urlparse
+
 from django.db import models
 from django.urls import reverse
+
+
+def youtube_embed_url(url):
+    if not url:
+        return ""
+    parsed = urlparse(url)
+    host = parsed.netloc.lower().replace("www.", "")
+    path_parts = [part for part in parsed.path.split("/") if part]
+    video_id = ""
+
+    if host == "youtu.be" and path_parts:
+        video_id = path_parts[0]
+    elif "youtube.com" in host:
+        if parsed.path == "/watch":
+            video_id = parse_qs(parsed.query).get("v", [""])[0]
+        elif len(path_parts) >= 2 and path_parts[0] in {"embed", "shorts"}:
+            video_id = path_parts[1]
+
+    if video_id:
+        return f"https://www.youtube.com/embed/{video_id}?rel=0"
+    return url
 
 
 class TimeStampedModel(models.Model):
@@ -281,13 +304,7 @@ class Video(TimeStampedModel):
 
     @property
     def embed_url(self):
-        if "youtu.be/" in self.youtube_url:
-            video_id = self.youtube_url.rstrip("/").split("/")[-1]
-            return f"https://www.youtube.com/embed/{video_id}"
-        if "watch?v=" in self.youtube_url:
-            video_id = self.youtube_url.split("watch?v=", 1)[1].split("&", 1)[0]
-            return f"https://www.youtube.com/embed/{video_id}"
-        return self.youtube_url
+        return youtube_embed_url(self.youtube_url)
 
     def get_absolute_url(self):
         return reverse("dashboard:video_list")
@@ -348,3 +365,64 @@ class ContactMessage(TimeStampedModel):
 
     def get_absolute_url(self):
         return reverse("dashboard:contactmessage_list")
+
+
+class ContentMedia(TimeStampedModel):
+    MEDIA_TYPES = [
+        ("image", "Image"),
+        ("video", "Video"),
+    ]
+
+    personal_info = models.ForeignKey(PersonalInfo, on_delete=models.CASCADE, related_name="media_items", null=True, blank=True)
+    about_section = models.ForeignKey(AboutSection, on_delete=models.CASCADE, related_name="media_items", null=True, blank=True)
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="media_items", null=True, blank=True)
+    achievement = models.ForeignKey(Achievement, on_delete=models.CASCADE, related_name="media_items", null=True, blank=True)
+    experience = models.ForeignKey(Experience, on_delete=models.CASCADE, related_name="media_items", null=True, blank=True)
+    education = models.ForeignKey(Education, on_delete=models.CASCADE, related_name="media_items", null=True, blank=True)
+    blog_post = models.ForeignKey(BlogPost, on_delete=models.CASCADE, related_name="media_items", null=True, blank=True)
+    resource = models.ForeignKey(Resource, on_delete=models.CASCADE, related_name="media_items", null=True, blank=True)
+    video = models.ForeignKey(Video, on_delete=models.CASCADE, related_name="media_items", null=True, blank=True)
+    certificate = models.ForeignKey(Certificate, on_delete=models.CASCADE, related_name="media_items", null=True, blank=True)
+    training = models.ForeignKey(Training, on_delete=models.CASCADE, related_name="media_items", null=True, blank=True)
+    media_type = models.CharField(max_length=10, choices=MEDIA_TYPES, default="image")
+    title = models.CharField(max_length=160, blank=True)
+    image = models.ImageField(upload_to="content-media/", blank=True)
+    external_url = models.URLField(blank=True, help_text="Use for external images, YouTube links, or video URLs.")
+    caption = models.TextField(blank=True)
+    order = models.PositiveIntegerField(default=0)
+    is_published = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["order", "title"]
+
+    def __str__(self):
+        return self.title or f"{self.get_media_type_display()} for {self.target_label}"
+
+    @property
+    def target_label(self):
+        for field_name in (
+            "personal_info",
+            "about_section",
+            "project",
+            "achievement",
+            "experience",
+            "education",
+            "blog_post",
+            "resource",
+            "video",
+            "certificate",
+            "training",
+        ):
+            target = getattr(self, field_name)
+            if target:
+                return str(target)
+        return "Unassigned"
+
+    @property
+    def embed_url(self):
+        if self.media_type != "video" or not self.external_url:
+            return ""
+        return youtube_embed_url(self.external_url)
+
+    def get_absolute_url(self):
+        return reverse("dashboard:contentmedia_list")

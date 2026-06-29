@@ -16,7 +16,7 @@
 </header>
 
 <div class="reader-shell">
-    <aside class="profile-rail">
+    <aside class="profile-rail" data-lightbox-scope>
         {% if profile.profile_photo %}
             <a class="image-link" href="{{ profile.profile_photo.url }}" target="_blank" rel="noopener">
                 <img class="avatar" src="{{ profile.profile_photo.url }}" alt="{{ profile.full_name }}">

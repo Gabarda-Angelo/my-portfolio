@@ -30,6 +30,9 @@
             <p>Add your About content from the dashboard.</p>
         {% endif %}
     </div>
+    {% if profile %}
+        {% include "portfolio/partials/media_gallery.html" with media_items=profile.media_items.all %}
+    {% endif %}
     <div class="about-section-list">
         {% for section in about_sections %}
             <article class="about-section-card" id="about-section-{{ section.pk }}">
@@ -41,6 +44,7 @@
                 <div>
                     <h2>{{ section.title }}</h2>
                     <div class="article-body">{{ section.body|linebreaks }}</div>
+                    {% include "portfolio/partials/media_gallery.html" with media_items=section.media_items.all %}
                     {% if section.link_url %}
                         <a href="{{ section.link_url }}">{% if section.link_label %}{{ section.link_label }}{% else %}Open link{% endif %}</a>
                     {% endif %}
@@ -67,6 +71,7 @@
                             {{ item.summary|linebreaks }}
                         {% endif %}
                     </div>
+                    {% include "portfolio/partials/media_gallery.html" with media_items=item.media_items.all %}
                 </div>
             </article>
         {% endfor %}

@@ -17,6 +17,7 @@
                 <h3>{{ certificate.title }}</h3>
                 <p class="meta">{{ certificate.issuer }}{% if certificate.issued_on %} - {{ certificate.issued_on|date:"M Y" }}{% endif %}</p>
                 <p>{{ certificate.description }}</p>
+                {% include "portfolio/partials/media_gallery.html" with media_items=certificate.media_items.all %}
                 <div class="link-row">
                     {% if certificate.credential_url %}<a href="{{ certificate.credential_url }}">Credential</a>{% endif %}
                     {% if certificate.certificate_file %}<a href="{{ certificate.certificate_file.url }}">File</a>{% endif %}

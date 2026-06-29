@@ -13,6 +13,7 @@
                 <p>{{ item.organization }}{% if item.location %}, {{ item.location }}{% endif %}</p>
                 <p class="meta">{{ item.start_date|date:"M Y" }}{% if item.end_date %} - {{ item.end_date|date:"M Y" }}{% endif %}</p>
                 {{ item.description|linebreaks }}
+                {% include "portfolio/partials/media_gallery.html" with media_items=item.media_items.all %}
                 {% if item.certificate_url %}<a href="{{ item.certificate_url }}">Certificate</a>{% endif %}
             </article>
         {% empty %}

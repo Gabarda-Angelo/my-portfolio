@@ -13,6 +13,7 @@
         </a>
     {% endif %}
     {{ resource.description|linebreaks }}
+    {% include "portfolio/partials/media_gallery.html" with media_items=resource.media_items.all %}
     {% if resource.url %}<p><a class="button primary" href="{{ resource.url }}">Open Resource</a></p>{% endif %}
 </article>
 {% endblock %}

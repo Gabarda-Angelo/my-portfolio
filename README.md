@@ -24,6 +24,7 @@ Open `http://127.0.0.1:8000/` for the portfolio and `http://127.0.0.1:8000/dashb
 - Deep learning and software projects
 - Achievements, awards, certifications, and publications
 - Blog posts and learning notes
+- Reusable Content Media for multiple images/videos on posts and pages
 - Resources, books, papers, tools, datasets, and useful links
 - YouTube videos and project films
 - CV/resume download and structured resume sections

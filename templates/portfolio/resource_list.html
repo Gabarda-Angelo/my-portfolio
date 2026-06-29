@@ -20,6 +20,7 @@
                     <h3><a href="{% url 'resource_detail' resource.pk %}">{{ resource.title }}</a></h3>
                     <p class="meta">{{ resource.category }} - {{ resource.get_status_display }}</p>
                     <p>{{ resource.description|truncatewords:24 }}</p>
+                    {% include "portfolio/partials/media_gallery.html" with media_items=resource.media_items.all %}
                 </article>
             {% endfor %}
         </div>

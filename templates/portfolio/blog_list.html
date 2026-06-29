@@ -19,6 +19,9 @@
                         <img src="{{ post.image_url }}" alt="{{ post.title }}">
                     </a>
                 {% endif %}
+                <div data-lightbox-extra hidden>
+                    {% include "portfolio/partials/media_gallery.html" with media_items=post.media_items.all %}
+                </div>
                 <h3><a href="{% url 'blog_detail' post.pk %}">{{ post.title }}</a></h3>
                 {% if post.subtitle %}<p class="meta">{{ post.subtitle }}</p>{% endif %}
                 <p>{{ post.content|truncatewords:35 }}</p>

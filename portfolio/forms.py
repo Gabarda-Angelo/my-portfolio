@@ -6,6 +6,7 @@ from .models import (
     BlogPost,
     Certificate,
     ContactMessage,
+    ContentMedia,
     Education,
     Experience,
     PersonalInfo,
@@ -134,3 +135,53 @@ class ContactMessageForm(StyledModelForm):
     class Meta:
         model = ContactMessage
         fields = ("name", "email", "subject", "message")
+
+
+class ContentMediaForm(StyledModelForm):
+    target_fields = (
+        "personal_info",
+        "about_section",
+        "project",
+        "achievement",
+        "experience",
+        "education",
+        "blog_post",
+        "resource",
+        "video",
+        "certificate",
+        "training",
+    )
+
+    class Meta:
+        model = ContentMedia
+        fields = "__all__"
+
+    def clean(self):
+        cleaned_data = super().clean()
+        selected_targets = [field for field in self.target_fields if cleaned_data.get(field)]
+        if len(selected_targets) != 1:
+            raise forms.ValidationError("Choose exactly one content item to attach this media to.")
+        if cleaned_data.get("media_type") == "image" and not (cleaned_data.get("image") or cleaned_data.get("external_url")):
+            raise forms.ValidationError("Add an uploaded image or an external image URL.")
+        if cleaned_data.get("media_type") == "video" and not cleaned_data.get("external_url"):
+            raise forms.ValidationError("Add a video URL for video media.")
+        return cleaned_data
+
+
+class InlineContentMediaForm(StyledModelForm):
+    class Meta:
+        model = ContentMedia
+        fields = ("media_type", "title", "image", "external_url", "caption", "order", "is_published")
+
+    def clean(self):
+        cleaned_data = super().clean()
+        if cleaned_data.get("DELETE"):
+            return cleaned_data
+        media_type = cleaned_data.get("media_type")
+        image = cleaned_data.get("image")
+        external_url = cleaned_data.get("external_url")
+        if media_type == "image" and not (image or external_url):
+            raise forms.ValidationError("Add an uploaded image or an external image URL.")
+        if media_type == "video" and not external_url:
+            raise forms.ValidationError("Add a YouTube or video URL.")
+        return cleaned_data

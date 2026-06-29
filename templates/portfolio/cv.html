@@ -27,6 +27,7 @@
             {% if item.highlights %}
                 <ul>{% for line in item.highlights|split_lines %}<li>{{ line }}</li>{% endfor %}</ul>
             {% endif %}
+            {% include "portfolio/partials/media_gallery.html" with media_items=item.media_items.all %}
         </article>
     {% endfor %}
 
@@ -35,6 +36,7 @@
         <article class="cv-entry">
             <h3>{{ item.institution }}</h3>
             <p>{{ item.degree }}{% if item.field_of_study %}, {{ item.field_of_study }}{% endif %}</p>
+            {% include "portfolio/partials/media_gallery.html" with media_items=item.media_items.all %}
         </article>
     {% endfor %}
 
@@ -43,6 +45,7 @@
         <article class="cv-entry">
             <h3>{{ project.title }}</h3>
             <p>{{ project.summary }}</p>
+            {% include "portfolio/partials/media_gallery.html" with media_items=project.media_items.all %}
         </article>
     {% endfor %}
 

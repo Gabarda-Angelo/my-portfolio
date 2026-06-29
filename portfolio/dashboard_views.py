@@ -2,6 +2,8 @@ from dataclasses import dataclass
 
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.forms import inlineformset_factory
+from django.http import HttpResponseRedirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, ListView, TemplateView, UpdateView
 
@@ -11,8 +13,10 @@ from .forms import (
     BlogPostForm,
     CertificateForm,
     ContactMessageForm,
+    ContentMediaForm,
     EducationForm,
     ExperienceForm,
+    InlineContentMediaForm,
     PersonalInfoForm,
     ProjectForm,
     ReferenceForm,
@@ -27,6 +31,7 @@ from .models import (
     BlogPost,
     Certificate,
     ContactMessage,
+    ContentMedia,
     Education,
     Experience,
     PersonalInfo,
@@ -57,6 +62,7 @@ SECTIONS = [
     Section("Education", "dashboard:education_list", "dashboard:education_create", Education),
     Section("On the Job Training", "dashboard:training_list", "dashboard:training_create", Training),
     Section("Blog Posts", "dashboard:blogpost_list", "dashboard:blogpost_create", BlogPost),
+    Section("Content Media", "dashboard:contentmedia_list", "dashboard:contentmedia_create", ContentMedia),
     Section("Resources", "dashboard:resource_list", "dashboard:resource_create", Resource),
     Section("Videos", "dashboard:video_list", "dashboard:video_create", Video),
     Section("Certificates", "dashboard:certificate_list", "dashboard:certificate_create", Certificate),
@@ -116,13 +122,57 @@ class PortfolioFormMixin(DashboardMixin):
     template_name = "dashboard/object_form.html"
     title = ""
     success_message = "Saved successfully."
+    media_parent_field = None
+    media_extra_forms = 2
+
+    def has_inline_media(self):
+        return bool(self.media_parent_field)
+
+    def get_media_formset_class(self):
+        return inlineformset_factory(
+            self.model,
+            ContentMedia,
+            form=InlineContentMediaForm,
+            fk_name=self.media_parent_field,
+            extra=self.media_extra_forms,
+            can_delete=True,
+        )
+
+    def get_media_formset(self, instance=None):
+        formset_class = self.get_media_formset_class()
+        if self.request.method == "POST":
+            return formset_class(
+                self.request.POST,
+                self.request.FILES,
+                instance=instance,
+                prefix="media",
+            )
+        return formset_class(instance=instance, prefix="media")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["title"] = self.title
+        if self.has_inline_media():
+            context["media_formset"] = getattr(
+                self,
+                "media_formset",
+                self.get_media_formset(instance=getattr(self, "object", None)),
+            )
         return context
 
     def form_valid(self, form):
+        if self.has_inline_media():
+            self.object = form.save(commit=False)
+            self.media_formset = self.get_media_formset(instance=self.object)
+            if self.media_formset.is_valid():
+                self.object.save()
+                if hasattr(form, "save_m2m"):
+                    form.save_m2m()
+                self.media_formset.instance = self.object
+                self.media_formset.save()
+                messages.success(self.request, self.success_message)
+                return HttpResponseRedirect(self.get_success_url())
+            return self.form_invalid(form)
         messages.success(self.request, self.success_message)
         return super().form_valid(form)
 
@@ -154,12 +204,14 @@ class PersonalInfoCreateView(PortfolioFormMixin, CreateView):
     model = PersonalInfo
     form_class = PersonalInfoForm
     title = "Add Personal Info"
+    media_parent_field = "personal_info"
 
 
 class PersonalInfoUpdateView(PortfolioFormMixin, UpdateView):
     model = PersonalInfo
     form_class = PersonalInfoForm
     title = "Edit Personal Info"
+    media_parent_field = "personal_info"
 
 
 class PersonalInfoDeleteView(PortfolioDeleteMixin):
@@ -181,12 +233,14 @@ class AboutSectionCreateView(PortfolioFormMixin, CreateView):
     model = AboutSection
     form_class = AboutSectionForm
     title = "Add About Section"
+    media_parent_field = "about_section"
 
 
 class AboutSectionUpdateView(PortfolioFormMixin, UpdateView):
     model = AboutSection
     form_class = AboutSectionForm
     title = "Edit About Section"
+    media_parent_field = "about_section"
 
 
 class AboutSectionDeleteView(PortfolioDeleteMixin):
@@ -235,12 +289,14 @@ class ProjectCreateView(PortfolioFormMixin, CreateView):
     model = Project
     form_class = ProjectForm
     title = "Add Project"
+    media_parent_field = "project"
 
 
 class ProjectUpdateView(PortfolioFormMixin, UpdateView):
     model = Project
     form_class = ProjectForm
     title = "Edit Project"
+    media_parent_field = "project"
 
 
 class ProjectDeleteView(PortfolioDeleteMixin):
@@ -262,12 +318,14 @@ class AchievementCreateView(PortfolioFormMixin, CreateView):
     model = Achievement
     form_class = AchievementForm
     title = "Add Achievement"
+    media_parent_field = "achievement"
 
 
 class AchievementUpdateView(PortfolioFormMixin, UpdateView):
     model = Achievement
     form_class = AchievementForm
     title = "Edit Achievement"
+    media_parent_field = "achievement"
 
 
 class AchievementDeleteView(PortfolioDeleteMixin):
@@ -289,12 +347,14 @@ class ExperienceCreateView(PortfolioFormMixin, CreateView):
     model = Experience
     form_class = ExperienceForm
     title = "Add Experience"
+    media_parent_field = "experience"
 
 
 class ExperienceUpdateView(PortfolioFormMixin, UpdateView):
     model = Experience
     form_class = ExperienceForm
     title = "Edit Experience"
+    media_parent_field = "experience"
 
 
 class ExperienceDeleteView(PortfolioDeleteMixin):
@@ -316,12 +376,14 @@ class EducationCreateView(PortfolioFormMixin, CreateView):
     model = Education
     form_class = EducationForm
     title = "Add Education"
+    media_parent_field = "education"
 
 
 class EducationUpdateView(PortfolioFormMixin, UpdateView):
     model = Education
     form_class = EducationForm
     title = "Edit Education"
+    media_parent_field = "education"
 
 
 class EducationDeleteView(PortfolioDeleteMixin):
@@ -370,18 +432,47 @@ class BlogPostCreateView(PortfolioFormMixin, CreateView):
     model = BlogPost
     form_class = BlogPostForm
     title = "Add Blog Post"
+    media_parent_field = "blog_post"
 
 
 class BlogPostUpdateView(PortfolioFormMixin, UpdateView):
     model = BlogPost
     form_class = BlogPostForm
     title = "Edit Blog Post"
+    media_parent_field = "blog_post"
 
 
 class BlogPostDeleteView(PortfolioDeleteMixin):
     model = BlogPost
     success_url = reverse_lazy("dashboard:blogpost_list")
     title = "Delete Blog Post"
+
+
+class ContentMediaListView(PortfolioListView):
+    model = ContentMedia
+    title = "Content Media"
+    create_url_name = "dashboard:contentmedia_create"
+    update_url_name = "dashboard:contentmedia_update"
+    delete_url_name = "dashboard:contentmedia_delete"
+    columns = ("media_type", "target_label", "order", "is_published")
+
+
+class ContentMediaCreateView(PortfolioFormMixin, CreateView):
+    model = ContentMedia
+    form_class = ContentMediaForm
+    title = "Add Content Media"
+
+
+class ContentMediaUpdateView(PortfolioFormMixin, UpdateView):
+    model = ContentMedia
+    form_class = ContentMediaForm
+    title = "Edit Content Media"
+
+
+class ContentMediaDeleteView(PortfolioDeleteMixin):
+    model = ContentMedia
+    success_url = reverse_lazy("dashboard:contentmedia_list")
+    title = "Delete Content Media"
 
 
 class ResourceListView(PortfolioListView):
@@ -397,12 +488,14 @@ class ResourceCreateView(PortfolioFormMixin, CreateView):
     model = Resource
     form_class = ResourceForm
     title = "Add Resource"
+    media_parent_field = "resource"
 
 
 class ResourceUpdateView(PortfolioFormMixin, UpdateView):
     model = Resource
     form_class = ResourceForm
     title = "Edit Resource"
+    media_parent_field = "resource"
 
 
 class ResourceDeleteView(PortfolioDeleteMixin):
@@ -424,12 +517,14 @@ class VideoCreateView(PortfolioFormMixin, CreateView):
     model = Video
     form_class = VideoForm
     title = "Add Video"
+    media_parent_field = "video"
 
 
 class VideoUpdateView(PortfolioFormMixin, UpdateView):
     model = Video
     form_class = VideoForm
     title = "Edit Video"
+    media_parent_field = "video"
 
 
 class VideoDeleteView(PortfolioDeleteMixin):
@@ -451,12 +546,14 @@ class CertificateCreateView(PortfolioFormMixin, CreateView):
     model = Certificate
     form_class = CertificateForm
     title = "Add Certificate"
+    media_parent_field = "certificate"
 
 
 class CertificateUpdateView(PortfolioFormMixin, UpdateView):
     model = Certificate
     form_class = CertificateForm
     title = "Edit Certificate"
+    media_parent_field = "certificate"
 
 
 class CertificateDeleteView(PortfolioDeleteMixin):
@@ -478,12 +575,14 @@ class TrainingCreateView(PortfolioFormMixin, CreateView):
     model = Training
     form_class = TrainingForm
     title = "Add Training"
+    media_parent_field = "training"
 
 
 class TrainingUpdateView(PortfolioFormMixin, UpdateView):
     model = Training
     form_class = TrainingForm
     title = "Edit Training"
+    media_parent_field = "training"
 
 
 class TrainingDeleteView(PortfolioDeleteMixin):

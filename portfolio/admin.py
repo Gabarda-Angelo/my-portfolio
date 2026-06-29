@@ -6,6 +6,7 @@ from .models import (
     BlogPost,
     Certificate,
     ContactMessage,
+    ContentMedia,
     Education,
     Experience,
     PersonalInfo,
@@ -77,6 +78,13 @@ class BlogPostAdmin(admin.ModelAdmin):
     list_display = ("title", "author", "published_on", "is_published")
     list_filter = ("is_published", "published_on")
     search_fields = ("title", "subtitle", "content")
+
+
+@admin.register(ContentMedia)
+class ContentMediaAdmin(admin.ModelAdmin):
+    list_display = ("title", "media_type", "target_label", "order", "is_published")
+    list_filter = ("media_type", "is_published")
+    search_fields = ("title", "caption", "external_url")
 
 
 @admin.register(Resource)

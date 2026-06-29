@@ -18,5 +18,6 @@
         </a>
     {% endif %}
     {{ post.content|linebreaks }}
+    {% include "portfolio/partials/media_gallery.html" with media_items=post.media_items.all %}
 </article>
 {% endblock %}

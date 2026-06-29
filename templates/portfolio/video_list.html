@@ -13,8 +13,9 @@
                 <h3>{{ video.title }}</h3>
                 {% if video.description %}<p>{{ video.description }}</p>{% endif %}
                 <div class="video-frame">
-                    <iframe src="{{ video.embed_url }}" title="{{ video.title }}" allowfullscreen></iframe>
+                    <iframe src="{{ video.embed_url }}" title="{{ video.title }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
                 </div>
+                {% include "portfolio/partials/media_gallery.html" with media_items=video.media_items.all %}
             </article>
         {% empty %}
             <p class="empty">Add YouTube links from the dashboard.</p>

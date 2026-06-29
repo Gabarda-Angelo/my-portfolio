@@ -1,0 +1,31 @@
+{% if media_items %}
+    <div class="content-media-gallery">
+        {% for media in media_items %}
+            {% if media.is_published %}
+                <figure class="content-media-item">
+                    {% if media.media_type == "image" %}
+                        {% if media.image %}
+                            <a class="image-link" href="{{ media.image.url }}" target="_blank" rel="noopener">
+                                <img src="{{ media.image.url }}" alt="{{ media.title|default:'Media image' }}">
+                            </a>
+                        {% elif media.external_url %}
+                            <a class="image-link" href="{{ media.external_url }}" target="_blank" rel="noopener">
+                                <img src="{{ media.external_url }}" alt="{{ media.title|default:'Media image' }}">
+                            </a>
+                        {% endif %}
+                    {% elif media.media_type == "video" and media.embed_url %}
+                        <div class="video-frame">
+                            <iframe src="{{ media.embed_url }}" title="{{ media.title|default:'Video' }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                        </div>
+                    {% endif %}
+                    {% if media.title or media.caption %}
+                        <figcaption>
+                            {% if media.title %}<strong>{{ media.title }}</strong>{% endif %}
+                            {% if media.caption %}<span>{{ media.caption }}</span>{% endif %}
+                        </figcaption>
+                    {% endif %}
+                </figure>
+            {% endif %}
+        {% endfor %}
+    </div>
+{% endif %}
