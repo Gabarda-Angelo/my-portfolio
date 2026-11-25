@@ -6,26 +6,26 @@
 <p class="breadcrumb">Home / <strong>Resources</strong></p>
 <section class="reader-section">
     <h1>Resources</h1>
-    <p class="lead">Books, research papers, useful links, tools, datasets, and references.</p>
+    <p class="lead">Beyond Google, YouTube, ChatGPT, my academic experiences, and the people who have guided and inspired me, these are some of the resources that have supported my learning journey.</p>
+    {% if featured_resources %}
+        <h2>Featured</h2>
+        <div class="resource-grid">
+            {% for resource in featured_resources %}
+                {% include "portfolio/partials/resource_card.html" with resource=resource %}
+            {% endfor %}
+        </div>
+    {% endif %}
     {% for group, items in grouped_resources.items %}
         <h2>{{ group }}</h2>
         <div class="resource-grid">
             {% for resource in items %}
-                <article class="resource-card">
-                    {% if resource.image %}
-                        <a class="image-link" href="{{ resource.image.url }}" target="_blank" rel="noopener">
-                            <img src="{{ resource.image.url }}" alt="{{ resource.title }}">
-                        </a>
-                    {% endif %}
-                    <h3><a href="{% url 'resource_detail' resource.pk %}">{{ resource.title }}</a></h3>
-                    <p class="meta">{{ resource.category }} - {{ resource.get_status_display }}</p>
-                    <p>{{ resource.description|truncatewords:24 }}</p>
-                    {% include "portfolio/partials/media_gallery.html" with media_items=resource.media_items.all %}
-                </article>
+                {% include "portfolio/partials/resource_card.html" with resource=resource %}
             {% endfor %}
         </div>
     {% empty %}
+        {% if not featured_resources %}
         <p class="empty">Add resources from the dashboard.</p>
+        {% endif %}
     {% endfor %}
 </section>
 {% endblock %}

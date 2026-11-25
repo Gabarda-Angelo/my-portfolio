@@ -1,35 +1,66 @@
 {% extends "portfolio/site_base.html" %}
 
+{% load about_text %}
+
 {% block title %}About{% endblock %}
 
 {% block portfolio_content %}
 <p class="breadcrumb">Home / <strong>About</strong></p>
 <section class="reader-section about-page">
     <h1>About</h1>
-    {% if profile.about_photo %}
-        <a class="image-link centered-image-link" href="{{ profile.about_photo.url }}" target="_blank" rel="noopener">
-            <img class="about-photo" src="{{ profile.about_photo.url }}" alt="{{ profile.full_name }}">
-        </a>
-    {% elif profile.profile_photo %}
-        <a class="image-link centered-image-link" href="{{ profile.profile_photo.url }}" target="_blank" rel="noopener">
-            <img class="about-photo" src="{{ profile.profile_photo.url }}" alt="{{ profile.full_name }}">
-        </a>
-    {% endif %}
-    <div class="hero-actions centered">
-        {% if profile.resume %}<a class="button primary" href="{{ profile.resume.url }}">Resume</a>{% endif %}
-        <a class="button primary" href="{% url 'home' %}">Portfolio</a>
-        {% if profile.linkedin_url %}<a class="button primary" href="{{ profile.linkedin_url }}">LinkedIn</a>{% endif %}
-    </div>
-    <h2>{% if profile.about_title %}{{ profile.about_title }}{% else %}Career Objectives{% endif %}</h2>
-    <div class="article-body">
-        {% if profile.career_objective %}
-            {{ profile.career_objective|linebreaks }}
-        {% elif profile %}
-            {{ profile.summary|linebreaks }}
-        {% else %}
-            <p>Add your About content from the dashboard.</p>
+    <div class="about-profile-card{% if profile.about_photo or profile.profile_photo %} has-photo{% endif %}">
+        {% if profile.about_photo or profile.profile_photo %}
+            <div class="about-profile-photo-wrap">
+                {% if profile.about_photo %}
+                <a class="image-link" href="{{ profile.about_photo.url }}" target="_blank" rel="noopener">
+                    <img class="about-photo" src="{{ profile.about_photo.url }}" alt="{{ profile.full_name }}">
+                </a>
+                {% else %}
+                <a class="image-link" href="{{ profile.profile_photo.url }}" target="_blank" rel="noopener">
+                    <img class="about-photo" src="{{ profile.profile_photo.url }}" alt="{{ profile.full_name }}">
+                </a>
+                {% endif %}
+            </div>
         {% endif %}
+        <div class="about-profile-copy">
+            {% if profile.full_name %}<h2>{{ profile.full_name }}</h2>{% endif %}
+            {% if profile.headline %}<p class="about-headline">{{ profile.headline }}</p>{% endif %}
+            <div class="hero-actions about-actions">
+                {% if profile.resume %}<a class="button primary" href="{{ profile.resume.url }}">Resume</a>{% endif %}
+                <a class="button secondary" href="{% url 'home' %}">View portfolio</a>
+                {% if profile.linkedin_url %}<a class="button secondary" href="{{ profile.linkedin_url }}" target="_blank" rel="noopener">LinkedIn</a>{% endif %}
+            </div>
+        </div>
     </div>
+    {% if introduction %}
+        <div class="about-introduction article-body">{{ introduction|linebreaks }}</div>
+    {% endif %}
+    {% if profile.career_objective or not profile.introduction and profile.summary %}
+        <h2>{% if profile.about_title %}{{ profile.about_title }}{% else %}Career Objectives{% endif %}</h2>
+        {% if profile.career_objective|length > 220 or not profile.career_objective and profile.summary|length > 220 %}
+            <p class="about-preview">{% if profile.career_objective %}{{ profile.career_objective|striptags|truncatechars:220 }}{% else %}{{ profile.summary|striptags|truncatechars:220 }}{% endif %}</p>
+            <details class="about-more">
+                <summary>View more</summary>
+                <div class="article-body">
+                    {% if profile.career_objective %}
+                        {{ profile.career_objective|linebreaks }}
+                    {% else %}
+                        {{ profile.summary|linebreaks }}
+                    {% endif %}
+                </div>
+            </details>
+        {% else %}
+            <div class="article-body">
+                {% if profile.career_objective %}
+                    {{ profile.career_objective|linebreaks }}
+                {% else %}
+                    {{ profile.summary|linebreaks }}
+                {% endif %}
+            </div>
+        {% endif %}
+    {% elif not profile.introduction %}
+        <p>Add your About content from the dashboard.</p>
+    {% endif %}
     {% if profile %}
         {% include "portfolio/partials/media_gallery.html" with media_items=profile.media_items.all %}
     {% endif %}
@@ -43,11 +74,10 @@
                 {% endif %}
                 <div>
                     <h2>{{ section.title }}</h2>
-                    <div class="article-body">{{ section.body|linebreaks }}</div>
+                    {% if section.subtitle %}<p class="about-subtitle">{{ section.subtitle }}</p>{% endif %}
+                    <p class="about-preview">{{ section.body|about_preview }}</p>
                     {% include "portfolio/partials/media_gallery.html" with media_items=section.media_items.all %}
-                    {% if section.link_url %}
-                        <a href="{{ section.link_url }}">{% if section.link_label %}{{ section.link_label }}{% else %}Open link{% endif %}</a>
-                    {% endif %}
+                    <a class="about-view-more" href="{% url 'about_detail' section.pk %}">View more</a>
                 </div>
             </article>
         {% endfor %}
@@ -64,13 +94,30 @@
                 {% endif %}
                 <div>
                     <h2>{{ item.headline }}</h2>
-                    <div class="article-body">
-                        {% if item.career_objective %}
-                            {{ item.career_objective|linebreaks }}
+                    {% if item.career_objective or item.summary %}
+                        {% if item.career_objective|length > 220 or not item.career_objective and item.summary|length > 220 %}
+                        <p class="about-preview">{% if item.career_objective %}{{ item.career_objective|striptags|truncatechars:220 }}{% else %}{{ item.summary|striptags|truncatechars:220 }}{% endif %}</p>
+                        <details class="about-more">
+                            <summary>View more</summary>
+                            <div class="article-body">
+                                {% if item.career_objective %}
+                                    {{ item.career_objective|linebreaks }}
+                                {% else %}
+                                    {{ item.summary|linebreaks }}
+                                {% endif %}
+                            </div>
+                            {% include "portfolio/partials/media_gallery.html" with media_items=item.media_items.all %}
+                        </details>
                         {% else %}
-                            {{ item.summary|linebreaks }}
+                            <div class="article-body">
+                                {% if item.career_objective %}
+                                    {{ item.career_objective|linebreaks }}
+                                {% else %}
+                                    {{ item.summary|linebreaks }}
+                                {% endif %}
+                            </div>
                         {% endif %}
-                    </div>
+                    {% endif %}
                     {% include "portfolio/partials/media_gallery.html" with media_items=item.media_items.all %}
                 </div>
             </article>

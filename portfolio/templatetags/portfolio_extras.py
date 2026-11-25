@@ -20,3 +20,8 @@ def split_lines(value):
     if not value:
         return []
     return [line.strip() for line in value.splitlines() if line.strip()]
+
+
+@register.filter
+def get_item(mapping, key):
+    return mapping.get(key, 0)

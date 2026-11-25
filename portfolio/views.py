@@ -1,7 +1,8 @@
 from collections import defaultdict
+from math import ceil
 
 from django.contrib import messages
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.urls import reverse, reverse_lazy
 from django.views.generic import DetailView, FormView, ListView
 from django.views.generic import TemplateView
@@ -10,8 +11,6 @@ from .forms import ContactMessageForm
 from .models import (
     Achievement,
     AboutSection,
-    BlogPost,
-    Certificate,
     Education,
     Experience,
     PersonalInfo,
@@ -28,9 +27,10 @@ class PortfolioContextMixin:
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["profile"] = PersonalInfo.objects.filter(is_active=True).first()
+        context["introduction"] = PersonalInfo.objects.filter(is_active=True).exclude(introduction="").values_list("introduction", flat=True).first()
         context["search_query"] = self.request.GET.get("q", "") if hasattr(self, "request") else ""
         about_items = [
-            {"title": item.title, "url": reverse("about") + f"#about-section-{item.pk}"}
+            {"title": item.title, "url": reverse("about_detail", args=[item.pk])}
             for item in AboutSection.objects.filter(is_published=True)[:12]
         ]
         extra_profiles = PersonalInfo.objects.filter(is_active=True)
@@ -40,21 +40,41 @@ class PortfolioContextMixin:
             {"title": item.headline, "url": reverse("about") + f"#extra-about-{item.pk}"}
             for item in extra_profiles[:12]
         )
+        ordered_videos = list(Video.objects.order_by("playlist", "order", "-published_on", "title"))
+        video_count = len(ordered_videos)
+        film_pages = []
+        for page_number in range(1, ceil(video_count / 8) + 1):
+            page_videos = ordered_videos[(page_number - 1) * 8 : page_number * 8]
+            videos_by_playlist = defaultdict(list)
+            for video in page_videos:
+                videos_by_playlist[video.playlist or "More videos"].append(video)
+            film_pages.append(
+                {
+                    "title": f"Page {page_number} · {len(page_videos)} videos",
+                    "url": reverse("films") + f"?page={page_number}#films-top",
+                    "children": [
+                        {
+                            "title": playlist,
+                            "children": [
+                                {
+                                    "title": video.title,
+                                    "url": reverse("films") + f"?page={page_number}#video-{video.pk}",
+                                }
+                                for video in playlist_videos
+                            ],
+                        }
+                        for playlist, playlist_videos in videos_by_playlist.items()
+                    ],
+                }
+            )
         context["site_toc"] = [
             {
                 "label": "Projects",
                 "url": reverse("home") + "#projects",
                 "items": [
-                    {"title": item.title, "url": reverse("home") + f"#project-{item.pk}"}
-                    for item in Project.objects.all()[:12]
-                ],
-            },
-            {
-                "label": "Blog",
-                "url": reverse("blog"),
-                "items": [
-                    {"title": item.title, "url": reverse("blog_detail", args=[item.pk])}
-                    for item in BlogPost.objects.filter(is_published=True)[:12]
+                    {"title": item.title, "url": reverse("project_detail", args=[item.pk])}
+                    # Keep every project reachable from Find & Navigate.
+                    for item in Project.objects.all()
                 ],
             },
             {
@@ -68,17 +88,17 @@ class PortfolioContextMixin:
             {
                 "label": "Films",
                 "url": reverse("films"),
-                "items": [
-                    {"title": item.title, "url": reverse("films") + f"#video-{item.pk}"}
-                    for item in Video.objects.all()[:12]
-                ],
+                "items": film_pages,
             },
             {
-                "label": "Certificates",
+                "label": "Certificates & Awards",
                 "url": reverse("certificates"),
                 "items": [
                     {"title": item.title, "url": reverse("certificates") + f"#certificate-{item.pk}"}
-                    for item in Certificate.objects.all()[:12]
+                    for item in Achievement.objects.filter(achievement_type="certification")
+                ] + [
+                    {"title": item.title, "url": reverse("certificates") + f"#award-{item.pk}"}
+                    for item in Achievement.objects.filter(achievement_type="award")
                 ],
             },
             {
@@ -102,7 +122,7 @@ class HomeView(PortfolioContextMixin, TemplateView):
         context["featured_projects"] = Project.objects.filter(is_featured=True)
         context["projects"] = Project.objects.all()
         context["achievements"] = Achievement.objects.all()
-        context["certificates"] = Certificate.objects.filter(is_featured=True)
+        context["certificates"] = Achievement.objects.filter(achievement_type="certification", is_featured=True)
         context["experience"] = Experience.objects.all()
         context["training"] = Training.objects.all()
         context["education"] = Education.objects.all()
@@ -112,22 +132,10 @@ class HomeView(PortfolioContextMixin, TemplateView):
         return context
 
 
-class BlogListView(PortfolioContextMixin, ListView):
-    model = BlogPost
-    template_name = "portfolio/blog_list.html"
-    context_object_name = "posts"
-
-    def get_queryset(self):
-        return BlogPost.objects.filter(is_published=True)
-
-
-class BlogDetailView(PortfolioContextMixin, DetailView):
-    model = BlogPost
-    template_name = "portfolio/blog_detail.html"
-    context_object_name = "post"
-
-    def get_queryset(self):
-        return BlogPost.objects.filter(is_published=True)
+class ProjectDetailView(PortfolioContextMixin, DetailView):
+    model = Project
+    template_name = "portfolio/project_detail.html"
+    context_object_name = "project"
 
 
 class ResourceListView(PortfolioContextMixin, ListView):
@@ -135,10 +143,15 @@ class ResourceListView(PortfolioContextMixin, ListView):
     template_name = "portfolio/resource_list.html"
     context_object_name = "resources"
 
+    def get_queryset(self):
+        return Resource.objects.order_by("-is_featured", "featured_order", "order", "resource_type", "category", "title")
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         grouped = defaultdict(list)
-        for resource in context["resources"]:
+        resources = context["resources"]
+        context["featured_resources"] = [resource for resource in resources if resource.is_featured]
+        for resource in resources:
             grouped[resource.get_resource_type_display()].append(resource)
         context["grouped_resources"] = dict(grouped)
         return context
@@ -154,6 +167,19 @@ class VideoListView(PortfolioContextMixin, ListView):
     model = Video
     template_name = "portfolio/video_list.html"
     context_object_name = "videos"
+    paginate_by = 15
+
+    def get_queryset(self):
+        # Keep named playlists first and the ungrouped "More videos" section last.
+        return Video.objects.order_by("playlist", "order", "-published_on", "title")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["playlist_video_counts"] = {
+            row["playlist"]: row["total"]
+            for row in Video.objects.values("playlist").annotate(total=Count("pk"))
+        }
+        return context
 
 
 class CVView(PortfolioContextMixin, TemplateView):
@@ -166,7 +192,7 @@ class CVView(PortfolioContextMixin, TemplateView):
         context["training"] = Training.objects.all()
         context["projects"] = Project.objects.all()
         context["skills"] = Skill.objects.all()
-        context["certificates"] = Certificate.objects.all()
+        context["certificates"] = Achievement.objects.filter(achievement_type="certification")
         return context
 
 
@@ -183,10 +209,34 @@ class AboutView(PortfolioContextMixin, TemplateView):
         return context
 
 
+class AboutSectionDetailView(PortfolioContextMixin, DetailView):
+    model = AboutSection
+    template_name = "portfolio/about_detail.html"
+    context_object_name = "section"
+
+    def get_queryset(self):
+        return AboutSection.objects.filter(is_published=True)
+
+
 class CertificateListView(PortfolioContextMixin, ListView):
-    model = Certificate
+    model = Achievement
     template_name = "portfolio/certificate_list.html"
     context_object_name = "certificates"
+
+    def get_queryset(self):
+        return Achievement.objects.filter(achievement_type="certification")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["notable_records"] = Achievement.objects.filter(is_featured=True)
+        context["awards"] = Achievement.objects.filter(achievement_type="award")
+        return context
+
+
+class AchievementDetailView(PortfolioContextMixin, DetailView):
+    model = Achievement
+    template_name = "portfolio/achievement_detail.html"
+    context_object_name = "achievement"
 
 
 class TrainingListView(PortfolioContextMixin, ListView):
@@ -218,19 +268,17 @@ class SearchView(PortfolioContextMixin, TemplateView):
             for item in Project.objects.filter(
                 Q(title__icontains=query) | Q(subtitle__icontains=query) | Q(summary__icontains=query) | Q(tech_stack__icontains=query)
             ):
-                results.append({"type": "Project", "title": item.title, "url": reverse("home") + f"#project-{item.pk}", "summary": item.summary})
-            for item in BlogPost.objects.filter(
-                Q(title__icontains=query) | Q(subtitle__icontains=query) | Q(content__icontains=query),
-                is_published=True,
-            ):
-                results.append({"type": "Blog", "title": item.title, "url": reverse("blog_detail", args=[item.pk]), "summary": item.subtitle or item.content})
+                results.append({"type": "Project", "title": item.title, "url": reverse("project_detail", args=[item.pk]), "summary": item.summary})
             for item in Resource.objects.filter(Q(title__icontains=query) | Q(category__icontains=query) | Q(description__icontains=query)):
                 results.append({"type": "Resource", "title": item.title, "url": reverse("resource_detail", args=[item.pk]), "summary": item.description})
             for item in Video.objects.filter(Q(title__icontains=query) | Q(description__icontains=query)):
                 results.append({"type": "Film", "title": item.title, "url": reverse("films") + f"#video-{item.pk}", "summary": item.description})
-            for item in Certificate.objects.filter(Q(title__icontains=query) | Q(issuer__icontains=query) | Q(description__icontains=query)):
+            for item in Achievement.objects.filter(
+                Q(title__icontains=query) | Q(organization__icontains=query) | Q(description__icontains=query),
+                achievement_type="certification",
+            ):
                 results.append({"type": "Certificate", "title": item.title, "url": reverse("certificates") + f"#certificate-{item.pk}", "summary": item.description})
             for item in AboutSection.objects.filter(Q(title__icontains=query) | Q(body__icontains=query), is_published=True):
-                results.append({"type": "About", "title": item.title, "url": reverse("about") + f"#about-section-{item.pk}", "summary": item.body})
+                results.append({"type": "About", "title": item.title, "url": reverse("about_detail", args=[item.pk]), "summary": item.body})
         context["results"] = results
         return context

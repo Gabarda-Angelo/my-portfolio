@@ -1,0 +1,19 @@
+{% extends "portfolio/site_base.html" %}
+
+{% block title %}{{ achievement.title }}{% endblock %}
+
+{% block portfolio_content %}
+<p class="breadcrumb"><a href="{% url 'certificates' %}">Certificates &amp; Awards</a> / <strong>{{ achievement.title }}</strong></p>
+<article class="reader-section achievement-detail">
+    <h1>{{ achievement.title }}</h1>
+    {% if achievement.organization or achievement.date %}<p class="meta">{{ achievement.organization }}{% if achievement.organization and achievement.date %} · {% endif %}{% if achievement.date %}{{ achievement.date|date:"M Y" }}{% endif %}</p>{% endif %}
+    {% if achievement.image %}<a class="image-link certificate-image certificate-detail-image" href="{{ achievement.image.url }}"><img src="{{ achievement.image.url }}" alt="{{ achievement.title }}"></a>{% endif %}
+    {% if achievement.description %}<p>{{ achievement.description }}</p>{% endif %}
+    {% include "portfolio/partials/media_gallery.html" with media_items=achievement.media_items.all %}
+    <div class="link-row">
+        {% if achievement.credential_url %}<a class="view-record" href="{{ achievement.credential_url }}" target="_blank" rel="noopener">Open credential</a>{% endif %}
+        {% if achievement.certificate_file %}<a class="view-record" href="{{ achievement.certificate_file.url }}" target="_blank" rel="noopener">Open attached file</a>{% endif %}
+    </div>
+    <p><a href="{% url 'certificates' %}">Back to certificates &amp; awards</a></p>
+</article>
+{% endblock %}

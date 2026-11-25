@@ -4,7 +4,6 @@ from .models import (
     Achievement,
     AboutSection,
     BlogPost,
-    Certificate,
     ContactMessage,
     ContentMedia,
     Education,
@@ -48,7 +47,7 @@ class ProjectAdmin(admin.ModelAdmin):
 
 @admin.register(Achievement)
 class AchievementAdmin(admin.ModelAdmin):
-    list_display = ("title", "organization", "achievement_type", "date", "is_featured")
+    list_display = ("title", "organization", "achievement_type", "date", "is_featured", "order")
     list_filter = ("achievement_type", "is_featured")
     search_fields = ("title", "organization", "description")
 
@@ -99,13 +98,6 @@ class VideoAdmin(admin.ModelAdmin):
     list_display = ("title", "published_on", "is_featured")
     list_filter = ("is_featured", "published_on")
     search_fields = ("title", "description", "youtube_url")
-
-
-@admin.register(Certificate)
-class CertificateAdmin(admin.ModelAdmin):
-    list_display = ("title", "issuer", "issued_on", "is_featured")
-    list_filter = ("is_featured", "issuer")
-    search_fields = ("title", "issuer", "description")
 
 
 @admin.register(Training)

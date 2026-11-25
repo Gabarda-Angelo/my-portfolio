@@ -1,4 +1,5 @@
 from django.urls import path
+from django.views.generic import RedirectView
 
 from . import dashboard_views as views
 
@@ -55,10 +56,8 @@ urlpatterns = [
     path("videos/new/", views.VideoCreateView.as_view(), name="video_create"),
     path("videos/<int:pk>/edit/", views.VideoUpdateView.as_view(), name="video_update"),
     path("videos/<int:pk>/delete/", views.VideoDeleteView.as_view(), name="video_delete"),
-    path("certificates/", views.CertificateListView.as_view(), name="certificate_list"),
-    path("certificates/new/", views.CertificateCreateView.as_view(), name="certificate_create"),
-    path("certificates/<int:pk>/edit/", views.CertificateUpdateView.as_view(), name="certificate_update"),
-    path("certificates/<int:pk>/delete/", views.CertificateDeleteView.as_view(), name="certificate_delete"),
+    path("certificates/", RedirectView.as_view(pattern_name="dashboard:achievement_list", permanent=False)),
+    path("certificates/<path:legacy_path>", RedirectView.as_view(pattern_name="dashboard:achievement_list", permanent=False)),
     path("references/", views.ReferenceListView.as_view(), name="reference_list"),
     path("references/new/", views.ReferenceCreateView.as_view(), name="reference_create"),
     path("references/<int:pk>/edit/", views.ReferenceUpdateView.as_view(), name="reference_update"),

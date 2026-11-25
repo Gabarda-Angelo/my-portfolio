@@ -1,25 +1,43 @@
 {% extends "portfolio/site_base.html" %}
+{% load portfolio_extras %}
 
 {% block title %}Films{% endblock %}
 
 {% block portfolio_content %}
 <p class="breadcrumb">Home / <strong>Films</strong></p>
-<section class="reader-section">
+<section class="reader-section" id="films-top">
     <h1>Films by me</h1>
-    <p class="lead">YouTube videos, walkthroughs, talks, demos, and visual stories.</p>
-    <div class="entry-list">
-        {% for video in videos %}
-            <article class="rich-entry" id="video-{{ video.pk }}">
-                <h3>{{ video.title }}</h3>
-                {% if video.description %}<p>{{ video.description }}</p>{% endif %}
-                <div class="video-frame">
-                    <iframe src="{{ video.embed_url }}" title="{{ video.title }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    <p class="lead">Browse videos by topic. Open a video when you’re ready to watch.</p>
+    {% regroup videos by playlist as playlist_groups %}
+    <div class="film-playlists">
+        {% for group in playlist_groups %}
+            <section class="film-playlist">
+                <div class="film-playlist-heading">
+                    <h2>{{ group.grouper|default:"More videos" }}</h2>
+                    {% with total_videos=playlist_video_counts|get_item:group.grouper %}<span>{{ total_videos }} video{{ total_videos|pluralize }}</span>{% endwith %}
                 </div>
-                {% include "portfolio/partials/media_gallery.html" with media_items=video.media_items.all %}
-            </article>
+                <div class="film-video-list">
+                    {% for video in group.list %}
+                        <details class="film-video" id="video-{{ video.pk }}">
+                            <summary><span class="film-video-thumb">{% if video.thumbnail_url %}<img src="{{ video.thumbnail_url }}" alt="" loading="lazy">{% endif %}<span class="film-play-icon" aria-hidden="true">▶</span></span><span class="film-video-title">{{ video.title }}{% if video.description %}<small>{{ video.description|truncatewords:14 }}</small>{% endif %}</span><span class="film-toggle">Watch</span></summary>
+                            <div class="video-frame"><iframe loading="lazy" src="{{ video.embed_url }}" title="{{ video.title }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+                            {% include "portfolio/partials/media_gallery.html" with media_items=video.media_items.all %}
+                        </details>
+                    {% endfor %}
+                </div>
+            </section>
         {% empty %}
-            <p class="empty">Add YouTube links from the dashboard.</p>
+            <p class="empty">Add videos and playlist names from the dashboard.</p>
         {% endfor %}
     </div>
+    {% if is_paginated %}
+        <nav class="film-pagination" aria-label="Film pages">
+            {% if page_obj.has_previous %}<a class="film-page-link" href="?page=1">First</a><a class="film-page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}
+            {% for page_number in paginator.page_range %}
+                {% if page_number == page_obj.number %}<span class="film-page-link current" aria-current="page">Page {{ page_number }}</span>{% else %}<a class="film-page-link" href="?page={{ page_number }}">Page {{ page_number }}</a>{% endif %}
+            {% endfor %}
+            {% if page_obj.has_next %}<a class="film-page-link" href="?page={{ page_obj.next_page_number }}">Next</a><a class="film-page-link" href="?page={{ paginator.num_pages }}">Last</a>{% endif %}
+        </nav>
+    {% endif %}
 </section>
 {% endblock %}

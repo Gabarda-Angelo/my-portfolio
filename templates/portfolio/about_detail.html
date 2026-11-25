@@ -1,0 +1,24 @@
+{% extends "portfolio/site_base.html" %}
+
+{% block title %}{{ section.title }}{% endblock %}
+
+{% load about_text %}
+
+{% block portfolio_content %}
+<p class="breadcrumb"><a href="{% url 'about' %}">About</a> / <strong>{{ section.title }}</strong></p>
+<article class="reader-section article-body about-detail">
+    <h1>{{ section.title }}</h1>
+    {% if section.subtitle %}<p class="lead">{{ section.subtitle }}</p>{% endif %}
+    {% if section.image %}
+        <a class="image-link" href="{{ section.image.url }}" target="_blank" rel="noopener">
+            <img class="wide-image" src="{{ section.image.url }}" alt="{{ section.title }}">
+        </a>
+    {% endif %}
+    {{ section.body|about_text }}
+    {% include "portfolio/partials/media_gallery.html" with media_items=section.media_items.all %}
+    {% if section.link_url %}
+        <p><a class="about-view-more" href="{{ section.link_url }}" target="_blank" rel="noopener">{% if section.link_label %}{{ section.link_label }}{% else %}Open link{% endif %}</a></p>
+    {% endif %}
+    <p><a href="{% url 'about' %}">Back to About</a></p>
+</article>
+{% endblock %}

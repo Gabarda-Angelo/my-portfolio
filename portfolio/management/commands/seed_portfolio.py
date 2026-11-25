@@ -5,7 +5,6 @@ from django.core.management.base import BaseCommand
 from portfolio.models import (
     Achievement,
     BlogPost,
-    Certificate,
     Education,
     Experience,
     PersonalInfo,
@@ -88,12 +87,13 @@ class Command(BaseCommand):
             },
         )
 
-        Certificate.objects.get_or_create(
+        Achievement.objects.get_or_create(
             title="Deep Learning Certificate",
             defaults={
-                "issuer": "Example Institute",
+                "organization": "Example Institute",
+                "achievement_type": "certification",
                 "description": "Credential covering neural networks, CNNs, sequence models, and practical evaluation.",
-                "issued_on": date(2025, 1, 15),
+                "date": date(2025, 1, 15),
                 "is_featured": True,
             },
         )

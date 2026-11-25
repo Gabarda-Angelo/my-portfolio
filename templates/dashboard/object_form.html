@@ -16,6 +16,14 @@
     {% for field in form %}
         <div class="{% if field.field.widget.input_type == 'checkbox' %}check-row{% else %}field-row{% endif %}">
             <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {% if field.field.widget.is_about_editor %}
+                <div class="text-format-toolbar" role="toolbar" aria-label="About text formatting">
+                    <button type="button" class="button secondary" data-format="bold"><strong>B</strong></button>
+                    <button type="button" class="button secondary" data-format="heading">Heading</button>
+                    <button type="button" class="button secondary" data-format="highlight">Highlight</button>
+                </div>
+                <small>Use the buttons or type **bold**, ==highlighted==, or start a line with ## for a heading.</small>
+            {% endif %}
             {{ field }}
             {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
             {% for error in field.errors %}
@@ -82,6 +90,39 @@
         <button class="button secondary" type="button" onclick="history.back()">Cancel</button>
     </div>
 </form>
+
+{% if form.body.field.widget.is_about_editor %}
+    <script>
+        (function () {
+            var editor = document.querySelector("[data-about-editor]");
+            if (!editor) return;
+            document.querySelectorAll("[data-format]").forEach(function (button) {
+                button.addEventListener("click", function () {
+                    var start = editor.selectionStart;
+                    var end = editor.selectionEnd;
+                    var selected = editor.value.slice(start, end);
+                    var format = button.dataset.format;
+                    var before = "", after = "", replacement;
+                    if (format === "bold") { before = "**"; after = "**"; }
+                    if (format === "highlight") { before = "=="; after = "=="; }
+                    if (format === "heading") {
+                        var lineStart = editor.value.lastIndexOf("\n", start - 1) + 1;
+                        var lineEnd = editor.value.indexOf("\n", end);
+                        if (lineEnd < 0) lineEnd = editor.value.length;
+                        var line = editor.value.slice(lineStart, lineEnd);
+                        replacement = line.startsWith("## ") ? line : "## " + line;
+                        editor.setRangeText(replacement, lineStart, lineEnd, "select");
+                        editor.focus();
+                        return;
+                    }
+                    replacement = before + (selected || "text") + after;
+                    editor.setRangeText(replacement, start, end, "select");
+                    editor.focus();
+                });
+            });
+        })();
+    </script>
+{% endif %}
 
 {% if media_formset %}
     <script>

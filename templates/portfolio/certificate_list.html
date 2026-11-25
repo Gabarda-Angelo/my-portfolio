@@ -1,30 +1,58 @@
 {% extends "portfolio/site_base.html" %}
 
-{% block title %}Certificates{% endblock %}
+{% block title %}Certificates & Awards{% endblock %}
 
 {% block portfolio_content %}
-<p class="breadcrumb">Home / <strong>Certificates</strong></p>
+<p class="breadcrumb">Home / <strong>Certificates & Awards</strong></p>
 <section class="reader-section">
-    <h1>Certificates</h1>
+    <h1>Certificates &amp; Awards</h1>
+    <section class="achievement-highlights" aria-labelledby="notable-records-title">
+        <div class="achievement-section-heading">
+            <div><p class="eyebrow">Featured</p><h2 id="notable-records-title">Notable Achievements &amp; Highlights</h2></div>
+            <span class="achievement-count">{{ notable_records|length }} highlighted</span>
+        </div>
+        <div class="resource-grid">
+            {% for record in notable_records %}
+                <article class="resource-card achievement-highlight-card" id="highlight-{{ record.pk }}">
+                    {% if record.image %}<a class="image-link certificate-image" href="{% url 'achievement_detail' record.pk %}" aria-label="View {{ record.title }}"><img src="{{ record.image.url }}" alt="{{ record.title }}"></a>{% endif %}
+                    <div class="achievement-card-content">
+                        <span class="achievement-type">{{ record.get_achievement_type_display }}</span>
+                        <h3><a href="{% url 'achievement_detail' record.pk %}">{{ record.title }}</a></h3>
+                        {% if record.organization or record.date %}<p class="meta">{{ record.organization }}{% if record.organization and record.date %} · {% endif %}{% if record.date %}{{ record.date|date:"M Y" }}{% endif %}</p>{% endif %}
+                        <a class="view-record" href="{% url 'achievement_detail' record.pk %}">View details</a>
+                    </div>
+                </article>
+            {% empty %}<p class="empty">Feature an achievement from the dashboard to show it here.</p>{% endfor %}
+        </div>
+    </section>
+    <h2>Awards</h2>
+    <div class="resource-grid">
+        {% for award in awards %}
+            <article class="resource-card" id="award-{{ award.pk }}">
+                {% if award.image %}<a class="image-link certificate-image" href="{% url 'achievement_detail' award.pk %}" aria-label="View {{ award.title }}"><img src="{{ award.image.url }}" alt="{{ award.title }}"></a>{% endif %}
+                <h3><a href="{% url 'achievement_detail' award.pk %}">{{ award.title }}</a></h3>
+                {% if award.organization or award.date %}<p class="meta">{{ award.organization }}{% if award.organization and award.date %} · {% endif %}{% if award.date %}{{ award.date|date:"M Y" }}{% endif %}</p>{% endif %}
+                <p><a class="view-record" href="{% url 'achievement_detail' award.pk %}">View details</a></p>
+            </article>
+        {% empty %}
+            <p class="empty">Add awards from the dashboard to feature them here.</p>
+        {% endfor %}
+    </div>
+    <h2>Certificates</h2>
     <div class="resource-grid">
         {% for certificate in certificates %}
             <article class="resource-card" id="certificate-{{ certificate.pk }}">
                 {% if certificate.image %}
-                    <a class="image-link" href="{{ certificate.image.url }}" target="_blank" rel="noopener">
+                    <a class="image-link certificate-image" href="{% url 'achievement_detail' certificate.pk %}" aria-label="View {{ certificate.title }}">
                         <img src="{{ certificate.image.url }}" alt="{{ certificate.title }}">
                     </a>
                 {% endif %}
-                <h3>{{ certificate.title }}</h3>
-                <p class="meta">{{ certificate.issuer }}{% if certificate.issued_on %} - {{ certificate.issued_on|date:"M Y" }}{% endif %}</p>
-                <p>{{ certificate.description }}</p>
-                {% include "portfolio/partials/media_gallery.html" with media_items=certificate.media_items.all %}
-                <div class="link-row">
-                    {% if certificate.credential_url %}<a href="{{ certificate.credential_url }}">Credential</a>{% endif %}
-                    {% if certificate.certificate_file %}<a href="{{ certificate.certificate_file.url }}">File</a>{% endif %}
-                </div>
+                <h3><a href="{% url 'achievement_detail' certificate.pk %}">{{ certificate.title }}</a></h3>
+                {% if certificate.organization or certificate.date %}<p class="meta">{{ certificate.organization }}{% if certificate.date %} - {{ certificate.date|date:"M Y" }}{% endif %}</p>{% endif %}
+                <p><a class="view-record" href="{% url 'achievement_detail' certificate.pk %}">View details</a></p>
             </article>
         {% empty %}
-            <p class="empty">Add certificates from the dashboard.</p>
+            <p class="empty">Add certificates and awards from the dashboard.</p>
         {% endfor %}
     </div>
 </section>

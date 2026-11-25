@@ -4,7 +4,6 @@ from .models import (
     Achievement,
     AboutSection,
     BlogPost,
-    Certificate,
     ContactMessage,
     ContentMedia,
     Education,
@@ -42,6 +41,11 @@ class AboutSectionForm(StyledModelForm):
     class Meta:
         model = AboutSection
         fields = "__all__"
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["body"].widget.attrs["data-about-editor"] = "true"
+        self.fields["body"].widget.is_about_editor = True
 
 
 class SkillForm(StyledModelForm):
@@ -114,13 +118,6 @@ class VideoForm(StyledModelForm):
         widgets = {"published_on": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")}
 
 
-class CertificateForm(StyledModelForm):
-    class Meta:
-        model = Certificate
-        fields = "__all__"
-        widgets = {"issued_on": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")}
-
-
 class TrainingForm(StyledModelForm):
     class Meta:
         model = Training
@@ -148,7 +145,6 @@ class ContentMediaForm(StyledModelForm):
         "blog_post",
         "resource",
         "video",
-        "certificate",
         "training",
     )
 

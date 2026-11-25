@@ -5,10 +5,10 @@
     <a class="script-brand" href="{% url 'home' %}">{% if profile %}{{ profile.full_name }}{% else %}Portfolio{% endif %}</a>
     <nav class="reader-nav" aria-label="Primary navigation">
         <a href="{% url 'home' %}">Portfolio</a>
-        <a href="{% url 'blog' %}">Blog</a>
         <a href="{% url 'resources' %}">Resources</a>
         <a href="{% url 'films' %}">Films</a>
         <a href="{% url 'cv' %}">CV</a>
+        <a href="{% url 'certificates' %}">Certificates &amp; Awards</a>
         <a href="{% url 'about' %}">About</a>
         <a href="{% url 'contact' %}">Contact</a>
         {% if user.is_authenticated %}<a href="{% url 'dashboard:home' %}">Dashboard</a>{% endif %}
@@ -32,9 +32,7 @@
             {% if profile.email %}<a href="mailto:{{ profile.email }}">Email</a>{% endif %}
             {% if profile.github_url %}<a href="{{ profile.github_url }}">GitHub</a>{% endif %}
             {% if profile.linkedin_url %}<a href="{{ profile.linkedin_url }}">LinkedIn</a>{% endif %}
-            {% if profile.twitter_url %}<a href="{{ profile.twitter_url }}">Twitter</a>{% endif %}
             {% if profile.youtube_url %}<a href="{{ profile.youtube_url }}">YouTube</a>{% endif %}
-            {% if profile.kaggle_url %}<a href="{{ profile.kaggle_url }}">Kaggle</a>{% endif %}
         </nav>
     </aside>
     <main class="reader-main">
@@ -54,22 +52,52 @@
             <form class="site-search" action="{% url 'search' %}" method="get">
                 <label for="site-search-input">Search</label>
                 <div class="search-row">
-                    <input id="site-search-input" type="search" name="q" value="{{ search_query }}" placeholder="Search posts">
+                    <input id="site-search-input" type="search" name="q" value="{{ search_query }}" placeholder="Search portfolio">
                     <button type="submit">Go</button>
                 </div>
             </form>
             <div class="toc-heading">Table of Contents</div>
             {% for group in site_toc %}
-                <section>
-                    <h3><a href="{{ group.url }}">{{ group.label }}</a></h3>
+                <details class="toc-group">
+                    <summary>
+                        <span>{{ group.label }}</span>
+                        <span class="toc-group-count">{{ group.items|length }}</span>
+                    </summary>
+                    <a class="toc-group-home" href="{{ group.url }}">View {{ group.label }}</a>
                     <ol>
                         {% for item in group.items %}
-                            <li><a href="{{ item.url }}">{{ item.title }}</a></li>
+                            <li>
+                                {% if item.children %}
+                                    <details class="toc-page">
+                                        <summary>{{ item.title }}</summary>
+                                        <ol>
+                                            {% for child in item.children %}
+                                                <li>
+                                                    {% if child.children %}
+                                                        <details class="toc-playlist">
+                                                            <summary>{{ child.title }}</summary>
+                                                            <ol>
+                                                                {% for film in child.children %}
+                                                                    <li><a href="{{ film.url }}">{{ film.title }}</a></li>
+                                                                {% endfor %}
+                                                            </ol>
+                                                        </details>
+                                                    {% else %}
+                                                        <a href="{{ child.url }}">{{ child.title }}</a>
+                                                    {% endif %}
+                                                </li>
+                                            {% endfor %}
+                                        </ol>
+                                    </details>
+                                {% else %}
+                                    <a href="{{ item.url }}">{{ item.title }}</a>
+                                {% endif %}
+                            </li>
                         {% empty %}
                             <li><span>No posts yet</span></li>
                         {% endfor %}
                     </ol>
-                </section>
+                </details>
             {% endfor %}
         </details>
     </aside>

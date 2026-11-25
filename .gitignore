@@ -1,14 +1,28 @@
+
+# Python
 __pycache__/
 *.py[cod]
-*.sqlite3
-.env
+
+# Virtual environments
 .venv/
 venv/
-media/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Database
+*.sqlite3
+
+# Django generated files
 staticfiles/
 .coverage
 htmlcov/
 
+# IDE
 .idea/
+.vscode/
 
-My Files/
+
+

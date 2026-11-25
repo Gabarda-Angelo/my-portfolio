@@ -44,6 +44,7 @@ class PersonalInfo(TimeStampedModel):
     email = models.EmailField(blank=True)
     phone = models.CharField(max_length=40, blank=True)
     summary = models.TextField()
+    introduction = models.TextField(blank=True, default="", help_text="Your introduction shown on the About page.")
     about_title = models.CharField(max_length=160, blank=True, default="Career Objectives")
     career_objective = models.TextField(blank=True, default="")
     profile_photo = models.ImageField(upload_to="profile/", blank=True)
@@ -71,6 +72,11 @@ class PersonalInfo(TimeStampedModel):
 
 class AboutSection(TimeStampedModel):
     title = models.CharField(max_length=160)
+    subtitle = models.CharField(
+        max_length=220,
+        blank=True,
+        help_text="Optional short hint displayed below the About post title.",
+    )
     body = models.TextField()
     image = models.ImageField(upload_to="about/", blank=True)
     link_label = models.CharField(max_length=80, blank=True)
@@ -116,13 +122,13 @@ class Skill(TimeStampedModel):
 
 class Project(TimeStampedModel):
     title = models.CharField(max_length=160)
-    subtitle = models.CharField(max_length=220, blank=True)
+    subtitle = models.CharField(max_length=800, blank=True)
     summary = models.TextField()
     problem = models.TextField(blank=True)
     solution = models.TextField(blank=True)
     impact = models.TextField(blank=True, help_text="Mention measurable outcomes when possible.")
-    tech_stack = models.CharField(max_length=260, blank=True)
-    repo_url = models.URLField(blank=True)
+    tech_stack = models.CharField(max_length=1000, blank=True)
+    repo_url = models.URLField(blank=True, max_length=2048)
     demo_url = models.URLField(blank=True)
     paper_url = models.URLField(blank=True)
     image = models.ImageField(upload_to="projects/", blank=True)
@@ -138,7 +144,7 @@ class Project(TimeStampedModel):
         return self.title
 
     def get_absolute_url(self):
-        return reverse("dashboard:project_list")
+        return reverse("project_detail", args=[self.pk])
 
 
 class Achievement(TimeStampedModel):
@@ -157,10 +163,13 @@ class Achievement(TimeStampedModel):
     description = models.TextField(blank=True)
     date = models.DateField(null=True, blank=True)
     credential_url = models.URLField(blank=True)
+    certificate_file = models.FileField(upload_to="certificates/", blank=True)
+    image = models.ImageField(upload_to="certificates/", blank=True)
     is_featured = models.BooleanField(default=False)
+    order = models.PositiveIntegerField(default=1, help_text="Lower numbers appear first.")
 
     class Meta:
-        ordering = ["-date", "title"]
+        ordering = ["order", "-date", "title"]
 
     def __str__(self):
         return self.title
@@ -275,10 +284,14 @@ class Resource(TimeStampedModel):
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="recommended")
     published_on = models.DateField(null=True, blank=True)
     is_featured = models.BooleanField(default=False)
-    order = models.PositiveIntegerField(default=0)
+    order = models.PositiveIntegerField(default=1, help_text="Lower numbers appear first, starting at 1.")
+    featured_order = models.PositiveIntegerField(
+        default=1,
+        help_text="Controls position in the Featured section when this resource is featured.",
+    )
 
     class Meta:
-        ordering = ["resource_type", "category", "order", "title"]
+        ordering = ["-is_featured", "featured_order", "order", "resource_type", "category", "title"]
 
     def __str__(self):
         return self.title
@@ -289,6 +302,7 @@ class Resource(TimeStampedModel):
 
 class Video(TimeStampedModel):
     title = models.CharField(max_length=180)
+    playlist = models.CharField(max_length=100, blank=True, default="", help_text="Group related videos together, for example Deep Learning or Python.")
     description = models.TextField(blank=True)
     youtube_url = models.URLField()
     thumbnail = models.ImageField(upload_to="videos/", blank=True)
@@ -297,7 +311,7 @@ class Video(TimeStampedModel):
     order = models.PositiveIntegerField(default=0)
 
     class Meta:
-        ordering = ["order", "-published_on", "title"]
+        ordering = ["playlist", "order", "-published_on", "title"]
 
     def __str__(self):
         return self.title
@@ -306,28 +320,17 @@ class Video(TimeStampedModel):
     def embed_url(self):
         return youtube_embed_url(self.youtube_url)
 
+    @property
+    def thumbnail_url(self):
+        if self.thumbnail:
+            return self.thumbnail.url
+        if "youtube.com/embed/" not in self.embed_url:
+            return ""
+        video_id = self.embed_url.rsplit("/", 1)[-1].split("?", 1)[0]
+        return f"https://img.youtube.com/vi/{video_id}/mqdefault.jpg" if video_id else ""
+
     def get_absolute_url(self):
         return reverse("dashboard:video_list")
-
-
-class Certificate(TimeStampedModel):
-    title = models.CharField(max_length=180)
-    issuer = models.CharField(max_length=160, blank=True)
-    description = models.TextField(blank=True)
-    issued_on = models.DateField(null=True, blank=True)
-    credential_url = models.URLField(blank=True)
-    certificate_file = models.FileField(upload_to="certificates/", blank=True)
-    image = models.ImageField(upload_to="certificates/", blank=True)
-    is_featured = models.BooleanField(default=False)
-
-    class Meta:
-        ordering = ["-issued_on", "title"]
-
-    def __str__(self):
-        return self.title
-
-    def get_absolute_url(self):
-        return reverse("dashboard:certificate_list")
 
 
 class Training(TimeStampedModel):
@@ -382,7 +385,6 @@ class ContentMedia(TimeStampedModel):
     blog_post = models.ForeignKey(BlogPost, on_delete=models.CASCADE, related_name="media_items", null=True, blank=True)
     resource = models.ForeignKey(Resource, on_delete=models.CASCADE, related_name="media_items", null=True, blank=True)
     video = models.ForeignKey(Video, on_delete=models.CASCADE, related_name="media_items", null=True, blank=True)
-    certificate = models.ForeignKey(Certificate, on_delete=models.CASCADE, related_name="media_items", null=True, blank=True)
     training = models.ForeignKey(Training, on_delete=models.CASCADE, related_name="media_items", null=True, blank=True)
     media_type = models.CharField(max_length=10, choices=MEDIA_TYPES, default="image")
     title = models.CharField(max_length=160, blank=True)
@@ -410,7 +412,6 @@ class ContentMedia(TimeStampedModel):
             "blog_post",
             "resource",
             "video",
-            "certificate",
             "training",
         ):
             target = getattr(self, field_name)

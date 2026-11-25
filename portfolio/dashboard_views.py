@@ -11,7 +11,6 @@ from .forms import (
     AchievementForm,
     AboutSectionForm,
     BlogPostForm,
-    CertificateForm,
     ContactMessageForm,
     ContentMediaForm,
     EducationForm,
@@ -29,7 +28,6 @@ from .models import (
     Achievement,
     AboutSection,
     BlogPost,
-    Certificate,
     ContactMessage,
     ContentMedia,
     Education,
@@ -65,7 +63,6 @@ SECTIONS = [
     Section("Content Media", "dashboard:contentmedia_list", "dashboard:contentmedia_create", ContentMedia),
     Section("Resources", "dashboard:resource_list", "dashboard:resource_create", Resource),
     Section("Videos", "dashboard:video_list", "dashboard:video_create", Video),
-    Section("Certificates", "dashboard:certificate_list", "dashboard:certificate_create", Certificate),
     Section("References", "dashboard:reference_list", "dashboard:reference_create", Reference),
     Section("Contact Messages", "dashboard:contactmessage_list", "dashboard:contactmessage_create", ContactMessage),
 ]
@@ -97,7 +94,7 @@ class DashboardHomeView(DashboardMixin, TemplateView):
 
 class PortfolioListView(DashboardMixin, ListView):
     template_name = "dashboard/object_list.html"
-    paginate_by = 25
+    paginate_by = 100
     title = ""
     create_url_name = ""
     update_url_name = ""
@@ -311,7 +308,7 @@ class AchievementListView(PortfolioListView):
     create_url_name = "dashboard:achievement_create"
     update_url_name = "dashboard:achievement_update"
     delete_url_name = "dashboard:achievement_delete"
-    columns = ("organization", "achievement_type", "date", "is_featured")
+    columns = ("organization", "achievement_type", "date", "is_featured", "order")
 
 
 class AchievementCreateView(PortfolioFormMixin, CreateView):
@@ -481,7 +478,7 @@ class ResourceListView(PortfolioListView):
     create_url_name = "dashboard:resource_create"
     update_url_name = "dashboard:resource_update"
     delete_url_name = "dashboard:resource_delete"
-    columns = ("resource_type", "category", "status", "is_featured")
+    columns = ("order", "featured_order", "resource_type", "category", "status", "is_featured")
 
 
 class ResourceCreateView(PortfolioFormMixin, CreateView):
@@ -510,7 +507,7 @@ class VideoListView(PortfolioListView):
     create_url_name = "dashboard:video_create"
     update_url_name = "dashboard:video_update"
     delete_url_name = "dashboard:video_delete"
-    columns = ("youtube_url", "published_on", "is_featured")
+    columns = ("order", "playlist", "youtube_url", "published_on", "is_featured")
 
 
 class VideoCreateView(PortfolioFormMixin, CreateView):
@@ -531,35 +528,6 @@ class VideoDeleteView(PortfolioDeleteMixin):
     model = Video
     success_url = reverse_lazy("dashboard:video_list")
     title = "Delete Video"
-
-
-class CertificateListView(PortfolioListView):
-    model = Certificate
-    title = "Certificates"
-    create_url_name = "dashboard:certificate_create"
-    update_url_name = "dashboard:certificate_update"
-    delete_url_name = "dashboard:certificate_delete"
-    columns = ("issuer", "issued_on", "credential_url", "is_featured")
-
-
-class CertificateCreateView(PortfolioFormMixin, CreateView):
-    model = Certificate
-    form_class = CertificateForm
-    title = "Add Certificate"
-    media_parent_field = "certificate"
-
-
-class CertificateUpdateView(PortfolioFormMixin, UpdateView):
-    model = Certificate
-    form_class = CertificateForm
-    title = "Edit Certificate"
-    media_parent_field = "certificate"
-
-
-class CertificateDeleteView(PortfolioDeleteMixin):
-    model = Certificate
-    success_url = reverse_lazy("dashboard:certificate_list")
-    title = "Delete Certificate"
 
 
 class TrainingListView(PortfolioListView):
