@@ -1,6 +1,12 @@
 from django.urls import path
 
 from . import views
+from django.conf import settings
+from django.conf.urls.static import static
+
+
+
+
 
 
 urlpatterns = [
@@ -18,3 +24,9 @@ urlpatterns = [
     path("contact/", views.ContactView.as_view(), name="contact"),
     path("search/", views.SearchView.as_view(), name="search"),
 ]
+
+if settings.DEBUG:
+    urlpatterns += static(
+        settings.MEDIA_URL,
+        document_root=settings.MEDIA_ROOT
+    )
