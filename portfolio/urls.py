@@ -5,10 +5,6 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 
-
-
-
-
 urlpatterns = [
     path("", views.HomeView.as_view(), name="home"),
     path("projects/<int:pk>/", views.ProjectDetailView.as_view(), name="project_detail"),
